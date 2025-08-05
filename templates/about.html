@@ -1,0 +1,328 @@
+    {% extends "base.html" %}
+
+{% block title %}About - Technical Information{% endblock %}
+
+{% block content %}
+<!-- About Hero Section -->
+<div class="container-fluid bg-gradient-info py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h1 class="display-4 text-white mb-4">
+                    <i class="fas fa-info-circle me-3"></i>
+                    About Our System
+                </h1>
+                <p class="lead text-light mb-4">
+                    Professional-grade AI-powered building defect detection system built for the DDS Academy Challenge
+                </p>
+                <div class="badge bg-warning text-dark fs-6 px-3 py-2">
+                    Version {{ tech_info.version }}
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <h4 class="text-primary mb-3">
+                        <i class="fas fa-cogs me-2"></i>System Status
+                    </h4>
+                    <div class="row">
+                        <div class="col-12 mb-2">
+                            <span class="badge bg-{{ 'success' if tech_info.ml_available else 'warning' }} me-2">
+                                ML Engine: {{ 'Advanced' if tech_info.ml_available else 'Basic' }}
+                            </span>
+                        </div>
+                        <div class="col-12 mb-2">
+                            <span class="badge bg-info me-2">
+                                Categories: {{ tech_info.defect_categories|length }}
+                            </span>
+                        </div>
+                        <div class="col-12">
+                            <span class="badge bg-secondary me-2">
+                                Formats: {{ tech_info.supported_formats|length }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Technical Specifications -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5" data-aos="fade-up">
+                <i class="fas fa-microchip text-primary me-2"></i>
+                Technical Specifications
+            </h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-4" data-aos="slide-right">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-server me-2"></i>Core System
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Version:</strong> {{ tech_info.version }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Database:</strong> {{ tech_info.database }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>Max File Size:</strong> {{ tech_info.max_file_size }}
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check text-success me-2"></i>
+                            <strong>AI Engine:</strong> {{ tech_info.ai_engine }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-4" data-aos="slide-left">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-file-alt me-2"></i>Supported Formats
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for format in tech_info.supported_formats %}
+                        <div class="col-6 mb-2">
+                            <span class="badge bg-light text-dark border">
+                                <i class="fas fa-file me-1"></i>{{ format.upper() }}
+                            </span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <hr>
+                    <small class="text-muted">
+                        <i class="fas fa-info-circle me-1"></i>
+                        All formats processed with intelligent text extraction
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Defect Categories -->
+<div class="bg-light py-5 mb-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5" data-aos="fade-up">
+                    <i class="fas fa-tags text-primary me-2"></i>
+                    Detection Categories
+                </h2>
+            </div>
+        </div>
+        <div class="row">
+            {% for category in tech_info.defect_categories %}
+            <div class="col-md-4 col-sm-6 mb-3" data-aos="zoom-in" data-aos-delay="{{ loop.index * 50 }}">
+                <div class="bg-white rounded p-3 shadow-sm border-start border-primary border-4">
+                    <h6 class="text-primary mb-1">
+                        <i class="fas fa-exclamation-triangle me-2"></i>{{ category }}
+                    </h6>
+                    <small class="text-muted">AI-powered detection</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Severity Levels -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5" data-aos="fade-up">
+                <i class="fas fa-thermometer-half text-primary me-2"></i>
+                Severity Assessment
+            </h2>
+        </div>
+    </div>
+    <div class="row justify-content-center">
+        {% for severity in tech_info.severity_levels %}
+        <div class="col-md-2 col-sm-4 mb-4" data-aos="flip-up" data-aos-delay="{{ loop.index * 100 }}">
+            <div class="card border-0 text-center 
+                {% if severity == 'Critical' %}bg-danger text-white
+                {% elif severity == 'High' %}bg-warning text-dark
+                {% elif severity == 'Medium' %}bg-info text-white
+                {% else %}bg-secondary text-white{% endif %}">
+                <div class="card-body py-4">
+                    <i class="fas fa-
+                        {% if severity == 'Critical' %}skull
+                        {% elif severity == 'High' %}exclamation-triangle
+                        {% elif severity == 'Medium' %}exclamation-circle
+                        {% else %}info-circle{% endif %} fa-2x mb-2"></i>
+                    <h6 class="mb-0">{{ severity }}</h6>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- API Documentation Preview -->
+<div class="bg-dark text-white py-5 mb-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5" data-aos="fade-up">
+                    <i class="fas fa-code text-warning me-2"></i>
+                    API Endpoints
+                </h2>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-6 mb-4" data-aos="slide-right">
+                <div class="bg-secondary rounded p-4">
+                    <h5 class="text-warning mb-3">
+                        <i class="fas fa-upload me-2"></i>Analysis API
+                    </h5>
+                    <code class="text-light">
+                        POST /api/analyze<br>
+                        GET /api/stats<br>
+                        GET /api/dashboard<br>
+                        GET /api/search
+                    </code>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4" data-aos="slide-left">
+                <div class="bg-secondary rounded p-4">
+                    <h5 class="text-warning mb-3">
+                        <i class="fas fa-heartbeat me-2"></i>System API
+                    </h5>
+                    <code class="text-light">
+                        GET /health<br>
+                        GET /api/system-info<br>
+                        GET /status<br>
+                        GET /api/demo/:type
+                    </code>
+                </div>
+            </div>
+        </div>
+        <div class="text-center" data-aos="fade-up">
+            <a href="#" class="btn btn-warning">
+                <i class="fas fa-book me-2"></i>View Full API Documentation
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Architecture Overview -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5" data-aos="fade-up">
+                <i class="fas fa-sitemap text-primary me-2"></i>
+                System Architecture
+            </h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="100">
+            <div class="text-center">
+                <div class="bg-primary text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="fas fa-upload fa-2x"></i>
+                </div>
+                <h5>Input Processing</h5>
+                <p class="text-muted">Multi-format file processing with intelligent text extraction</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="200">
+            <div class="text-center">
+                <div class="bg-success text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="fas fa-brain fa-2x"></i>
+                </div>
+                <h5>AI Analysis</h5>
+                <p class="text-muted">Hybrid ML and rule-based defect detection engine</p>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4" data-aos="fade-up" data-aos-delay="300">
+            <div class="text-center">
+                <div class="bg-info text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3" 
+                     style="width: 80px; height: 80px;">
+                    <i class="fas fa-chart-line fa-2x"></i>
+                </div>
+                <h5>Results & Analytics</h5>
+                <p class="text-muted">Comprehensive reporting with visual analytics dashboard</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Flow arrows for desktop -->
+    <div class="d-none d-md-block position-relative">
+        <div class="position-absolute top-50 start-0 translate-middle-y ms-5">
+            <i class="fas fa-arrow-right text-primary fa-2x" style="left: 25%;"></i>
+        </div>
+        <div class="position-absolute top-50 start-50 translate-middle">
+            <i class="fas fa-arrow-right text-primary fa-2x"></i>
+        </div>
+    </div>
+</div>
+
+<!-- Contact and Support -->
+<div class="bg-gradient-primary text-white py-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-8" data-aos="fade-right">
+                <h3 class="mb-3">
+                    <i class="fas fa-support me-2"></i>
+                    Competition Ready Solution
+                </h3>
+                <p class="lead mb-0">
+                    This system demonstrates advanced AI capabilities, professional UI/UX design, 
+                    and robust architecture suitable for enterprise deployment.
+                </p>
+            </div>
+            <div class="col-lg-4 text-end" data-aos="fade-left">
+                <a href="{{ url_for('competition_info') }}" class="btn btn-warning btn-lg me-3">
+                    <i class="fas fa-trophy me-2"></i>Competition Info
+                </a>
+                <a href="{{ url_for('demo_page') }}" class="btn btn-outline-light btn-lg">
+                    <i class="fas fa-play me-2"></i>Live Demo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.bg-gradient-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.border-start {
+    border-left-width: 4px !important;
+}
+
+.border-4 {
+    border-width: 4px !important;
+}
+
+@media (min-width: 768px) {
+    .position-relative .fas.fa-arrow-right {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+    }
+}
+</style>
+{% endblock %}

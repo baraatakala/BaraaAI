@@ -1,0 +1,295 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Details - {{ report.filename }}{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Header and Navigation -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('reports_history') }}">Reports</a></li>
+                        <li class="breadcrumb-item active">{{ report.filename }}</li>
+                    </ol>
+                </nav>
+                <div class="d-flex gap-2 mt-2 mt-sm-0">
+                    <a href="{{ url_for('export_report', report_id=report.id, format='json') }}" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-download me-1"></i> Export JSON
+                    </a>
+                    <a href="{{ url_for('index') }}" class="btn btn-primary btn-sm">
+                        <i class="fas fa-plus me-1"></i> New Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Report Header -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="h3 mb-0">
+                        <i class="fas fa-file-alt text-primary me-2"></i> {{ report.filename }}
+                    </h1>
+                    <p class="text-muted mb-0">Uploaded on {{ report.upload_date }}</p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <span class="badge bg-primary rounded-pill fs-5">
+                        {{ report.total_defects }} Defects Detected
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Report Content -->
+    <div class="row">
+        <!-- Left Column: Charts and Summary -->
+        <div class="col-lg-4 order-lg-2 mb-4">
+            <!-- Defect Summary -->
+            <div class="chart-container mb-4">
+                <h4 class="chart-title">Defect Categories</h4>
+                <canvas id="categoryChart" height="260"></canvas>
+            </div>
+            
+            <!-- Severity Chart -->
+            <div class="chart-container mb-4">
+                <h4 class="chart-title">Severity Levels</h4>
+                <canvas id="severityChart" height="260"></canvas>
+            </div>
+            
+            <!-- Recommendations -->
+            {% if report.analysis and report.analysis.recommendations %}
+            <div class="recommendations-card">
+                <h4><i class="fas fa-lightbulb text-warning me-2"></i> Recommendations</h4>
+                <ul class="list-unstyled">
+                    {% for rec in report.analysis.recommendations %}
+                    <li class="recommendation-item">{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Right Column: Defect List -->
+        <div class="col-lg-8 order-lg-1">
+            <!-- Priority Defects -->
+            {% if report.analysis and report.analysis.priority_defects %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i> Priority Defects</h4>
+                </div>
+                <div class="card-body">
+                    <div class="list-group">
+                        {% for defect in report.analysis.priority_defects %}
+                        <div class="list-group-item border-0 ps-0">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1 text-danger">
+                                    <i class="fas fa-exclamation-circle me-2"></i> {{ defect.category|title }}
+                                </h5>
+                                <span class="badge badge-severity-{{ defect.severity }}">{{ defect.severity|upper }}</span>
+                            </div>
+                            <p class="mb-1">{{ defect.description }}</p>
+                            {% if defect.location != 'unspecified' %}
+                            <small class="text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i> Location: {{ defect.location }}
+                            </small>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- All Defects -->
+            <div class="card">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0">All Detected Defects</h4>
+                        <div>
+                            <div class="input-group input-group-sm">
+                                <select class="form-select form-select-sm" id="defectFilter">
+                                    <option value="all">All Categories</option>
+                                    {% if report.defects %}
+                                        {% set categories = [] %}
+                                        {% for defect in report.defects %}
+                                            {% if defect.category not in categories %}
+                                                {% set _ = categories.append(defect.category) %}
+                                                <option value="{{ defect.category }}">{{ defect.category|title }}</option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </select>
+                                <button class="btn btn-outline-secondary" type="button" id="btnFilter">
+                                    <i class="fas fa-filter"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if report.defects %}
+                    <div class="defects-list">
+                        {% for defect in report.defects %}
+                        <div class="defect-item defect-{{ defect.severity }} mb-4" data-category="{{ defect.category }}">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5 class="mb-1">
+                                        <i class="fas fa-exclamation-circle me-1 cat-{{ defect.category }}"></i>
+                                        {{ defect.category|title }}
+                                    </h5>
+                                    <p class="mb-1">{{ defect.description }}</p>
+                                    
+                                    {% if defect.location != 'unspecified' %}
+                                    <div class="mt-2">
+                                        <span class="badge bg-light text-dark">
+                                            <i class="fas fa-map-marker-alt me-1"></i> {{ defect.location }}
+                                        </span>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                                <span class="badge badge-severity-{{ defect.severity }}">{{ defect.severity|upper }}</span>
+                            </div>
+                            <div class="mt-2">
+                                <div class="progress" style="height: 5px;">
+                                    <div class="progress-bar bg-{{ 'danger' if defect.confidence > 0.9 else 'warning' if defect.confidence > 0.7 else 'info' }}" 
+                                         role="progressbar" 
+                                         style="width: {{ defect.confidence * 100 }}%" 
+                                         aria-valuenow="{{ defect.confidence * 100 }}" 
+                                         aria-valuemin="0" 
+                                         aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <small class="text-muted">Confidence: {{ (defect.confidence * 100)|round|int }}%</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="fas fa-search text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">No defects detected</h5>
+                        <p class="text-muted">This report doesn't contain any identifiable defects</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Category distribution chart
+        const categoryData = {{ report.analysis.category_distribution|tojson if report.analysis else {}|tojson }};
+        const categoryLabels = Object.keys(categoryData).map(cat => cat.charAt(0).toUpperCase() + cat.slice(1));
+        const categoryValues = Object.values(categoryData);
+        
+        const categoryColors = [
+            '#3498db', '#2ecc71', '#f1c40f', '#e74c3c', '#9b59b6', 
+            '#1abc9c', '#d35400', '#34495e', '#95a5a6', '#16a085'
+        ];
+        
+        if (document.getElementById('categoryChart')) {
+            new Chart(document.getElementById('categoryChart'), {
+                type: 'pie',
+                data: {
+                    labels: categoryLabels,
+                    datasets: [{
+                        data: categoryValues,
+                        backgroundColor: categoryColors.slice(0, categoryLabels.length),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Severity distribution chart
+        const severityData = {{ report.analysis.severity_distribution|tojson if report.analysis else {}|tojson }};
+        const severityLabels = Object.keys(severityData).map(sev => sev.charAt(0).toUpperCase() + sev.slice(1));
+        const severityValues = Object.values(severityData);
+        
+        const severityColors = {
+            'critical': '#c0392b',
+            'high': '#e74c3c',
+            'medium': '#f39c12',
+            'low': '#2ecc71'
+        };
+        
+        const severityChartColors = severityLabels.map(label => 
+            severityColors[label.toLowerCase()] || '#95a5a6'
+        );
+        
+        if (document.getElementById('severityChart')) {
+            new Chart(document.getElementById('severityChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: severityLabels,
+                    datasets: [{
+                        data: severityValues,
+                        backgroundColor: severityChartColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                boxWidth: 12
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Defect filtering
+        const defectFilter = document.getElementById('defectFilter');
+        const btnFilter = document.getElementById('btnFilter');
+        
+        if (defectFilter && btnFilter) {
+            btnFilter.addEventListener('click', filterDefects);
+            defectFilter.addEventListener('change', filterDefects);
+            
+            function filterDefects() {
+                const selectedCategory = defectFilter.value;
+                const defectItems = document.querySelectorAll('.defect-item');
+                
+                defectItems.forEach(item => {
+                    if (selectedCategory === 'all' || item.dataset.category === selectedCategory) {
+                        item.style.display = '';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            }
+        }
+    });
+</script>
+{% endblock %}

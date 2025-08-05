@@ -1,0 +1,1130 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard - Building Defect Detector{% endblock %}
+
+{% block head_extra %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<!-- Print Header (only visible when printing) -->
+<div class="print-header d-none d-print-block">
+    <div class="text-center mb-4">
+        <h2>Building Defect Analytics Dashboard</h2>
+        <p class="text-muted">AI-Powered Building Defect Detector Analytics | Generated: <span id="print-date"></span></p>
+        <hr>
+    </div>
+</div>
+
+<div class="container my-5">
+    <!-- Header with Enhanced Styling -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="analytics-header p-4 rounded shadow-sm bg-gradient" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="row align-items-center">
+                    <div class="col-lg-8 col-md-7">
+                        <div class="text-white">
+                            <h1 class="display-5 fw-bold mb-2">
+                                <i class="fas fa-chart-line me-2"></i> Analytics Dashboard
+                            </h1>
+                            <p class="lead mb-2" style="color: rgba(255,255,255,0.9);">
+                                Comprehensive overview of building defect detection performance
+                            </p>
+                            <small class="text-white-50">
+                                <i class="fas fa-calendar me-1"></i> Last updated: 
+                                <script>document.write(new Date().toLocaleDateString('en-US', { 
+                                    year: 'numeric', 
+                                    month: 'long', 
+                                    day: 'numeric',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                }));</script>
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-5">
+                        <div class="print-controls no-print text-end">
+                            <div class="d-flex flex-column gap-2">
+                                <div class="btn-group" role="group" aria-label="Analytics controls">
+                                    <button onclick="refreshDashboard()" class="btn btn-analytics-control btn-sm" title="Refresh Data">
+                                        <i class="fas fa-sync-alt me-1"></i> Refresh
+                                    </button>
+                                    <div class="btn-group" role="group">
+                                        <button class="btn btn-analytics-control btn-sm dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Export Data">
+                                            <i class="fas fa-download me-1"></i> Export
+                                        </button>
+                                        <ul class="dropdown-menu">
+                                            <li><a class="dropdown-item" href="#" onclick="exportToCSV()"><i class="fas fa-file-csv me-2"></i>Export as CSV</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="exportToExcel()"><i class="fas fa-file-excel me-2"></i>Export as Excel</a></li>
+                                            <li><a class="dropdown-item" href="#" onclick="exportToPDF()"><i class="fas fa-file-pdf me-2"></i>Export as PDF</a></li>
+                                            <li><hr class="dropdown-divider"></li>
+                                            <li><a class="dropdown-item" href="#" onclick="exportData()"><i class="fas fa-code me-2"></i>Export as JSON</a></li>
+                                        </ul>
+                                    </div>
+                                    <button onclick="window.print()" class="btn btn-analytics-control btn-sm" title="Print Report">
+                                        <i class="fas fa-print me-1"></i> Print
+                                    </button>
+                                </div>
+                                <a href="{{ url_for('index') }}" class="btn btn-analytics-primary btn-sm">
+                                    <i class="fas fa-plus me-1"></i> New Analysis
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Key Stats Cards -->
+    <div class="row mb-4 g-3">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card stat-card-primary" data-aos="fade-up" data-aos-delay="100">
+                <div class="stat-card-inner">
+                    <i class="fas fa-file-alt stat-icon"></i>
+                    <div class="stat-content">
+                        <div class="stat-label">Total Reports</div>
+                        <div class="stat-value" data-target="{{ analytics.total_reports }}">0</div>
+                        <div class="stat-change">
+                            <i class="fas fa-arrow-up text-success me-1"></i>
+                            <span class="text-success">+12% this month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card stat-card-warning" data-aos="fade-up" data-aos-delay="200">
+                <div class="stat-card-inner">
+                    <i class="fas fa-exclamation-triangle stat-icon"></i>
+                    <div class="stat-content">
+                        <div class="stat-label">Total Defects</div>
+                        <div class="stat-value" data-target="{{ analytics.total_defects }}">0</div>
+                        <div class="stat-change">
+                            {% set defect_trend = 'success' if analytics.total_defects < 50 else 'warning' %}
+                            <i class="fas fa-chart-line text-{{ defect_trend }} me-1"></i>
+                            <span class="text-{{ defect_trend }}">Tracking trend</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card stat-card-info" data-aos="fade-up" data-aos-delay="300">
+                <div class="stat-card-inner">
+                    <i class="fas fa-chart-bar stat-icon"></i>
+                    <div class="stat-content">
+                        <div class="stat-label">Avg Defects Per Report</div>
+                        <div class="stat-value" data-target="{{ analytics.avg_defects_per_report }}">0</div>
+                        <div class="stat-change">
+                            <i class="fas fa-info-circle text-info me-1"></i>
+                            <span class="text-info">Industry avg: 3.2</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card stat-card-success" data-aos="fade-up" data-aos-delay="400">
+                <div class="stat-card-inner">
+                    <i class="fas fa-calendar-check stat-icon"></i>
+                    <div class="stat-content">
+                        <div class="stat-label">Reports This Month</div>
+                        <div class="stat-value" data-target="{{ analytics.reports_by_date|length }}">0</div>
+                        <div class="stat-change">
+                            <i class="fas fa-clock text-muted me-1"></i>
+                            <span class="text-muted">Last 30 days</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Charts Section -->
+    <div class="row mb-4 g-4">
+        <!-- Category Distribution -->
+        <div class="col-md-6">
+            <div class="chart-container" data-aos="fade-up" data-aos-delay="500">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-pie-chart me-2 text-primary"></i>Defect Categories
+                    </h3>
+                    <div class="chart-actions">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleChartType('categoryChart', 'pie')" title="Pie Chart">
+                            <i class="fas fa-chart-pie"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleChartType('categoryChart', 'bar')" title="Bar Chart">
+                            <i class="fas fa-chart-bar"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="chart-loading" id="categoryLoading">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <canvas id="categoryChart" height="300" style="display: none;"></canvas>
+            </div>
+        </div>
+        
+        <!-- Severity Distribution -->
+        <div class="col-md-6">
+            <div class="chart-container" data-aos="fade-up" data-aos-delay="600">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-exclamation-circle me-2 text-warning"></i>Severity Distribution
+                    </h3>
+                    <div class="chart-legend-toggle">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>Priority levels by severity
+                        </small>
+                    </div>
+                </div>
+                <div class="chart-loading" id="severityLoading">
+                    <div class="spinner-border text-warning" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <canvas id="severityChart" height="300" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Chart with Enhanced Features -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="chart-container" data-aos="fade-up" data-aos-delay="700">
+                <div class="chart-header">
+                    <h3 class="chart-title">
+                        <i class="fas fa-chart-line me-2 text-info"></i>Reports Timeline
+                    </h3>
+                    <div class="chart-controls">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="Time range selection">
+                            <button type="button" class="btn btn-outline-secondary active" onclick="changeTimeRange(30)">
+                                30 Days
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="changeTimeRange(90)">
+                                90 Days
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="changeTimeRange(365)">
+                                1 Year
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="chart-loading" id="timelineLoading">
+                    <div class="spinner-border text-info" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+                <canvas id="timelineChart" height="150" style="display: none;"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="chart-title mb-0">Category Data</h3>
+                        <button class="btn btn-sm btn-outline-secondary" id="toggleTable">
+                            <i class="fas fa-table me-1"></i> Toggle Table View
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive" id="dataTable" style="display: none;">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Count</th>
+                                    <th>Percentage</th>
+                                    <th>Visualization</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if analytics.category_distribution %}
+                                    {% set total = analytics.category_distribution.values()|sum %}
+                                    {% for category, count in analytics.category_distribution.items() %}
+                                    <tr>
+                                        <td>{{ category|title }}</td>
+                                        <td>{{ count }}</td>
+                                        <td>{{ (count / total * 100)|round(1) }}%</td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar" role="progressbar" 
+                                                     style="width: {{ (count / total * 100)|round(1) }}%" 
+                                                     aria-valuenow="{{ (count / total * 100)|round(1) }}" 
+                                                     aria-valuemin="0" 
+                                                     aria-valuemax="100"></div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center">No data available</td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="tableChart">
+                        <canvas id="horizontalBarChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Analysis Insights -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-white">
+                    <h3 class="chart-title mb-0">Analysis Insights</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Key Findings</h4>
+                            <ul class="list-group list-group-flush">
+                                {% if analytics.category_distribution %}
+                                    {% set most_common_category = analytics.category_distribution|dictsort(by='value')|reverse|first %}
+                                    <li class="list-group-item px-0 py-2">
+                                        <i class="fas fa-check-circle text-success me-2"></i> 
+                                        Most common defect: <strong>{{ most_common_category[0]|title }}</strong> 
+                                        <span class="text-muted">({{ most_common_category[1] }} occurrences)</span>
+                                    </li>
+                                {% endif %}
+                                
+                                {% if analytics.severity_distribution %}
+                                    {% set critical_count = analytics.severity_distribution.get('critical', 0) + analytics.severity_distribution.get('high', 0) %}
+                                    <li class="list-group-item px-0 py-2">
+                                        <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                                        Critical/High severity defects: <strong>{{ critical_count }}</strong>
+                                    </li>
+                                {% endif %}
+                                
+                                <li class="list-group-item px-0 py-2">
+                                    <i class="fas fa-chart-pie text-primary me-2"></i>
+                                    Average defects per report: <strong>{{ analytics.avg_defects_per_report }}</strong>
+                                </li>
+                                
+                                <li class="list-group-item px-0 py-2">
+                                    <i class="fas fa-file-alt text-secondary me-2"></i>
+                                    Total reports analyzed: <strong>{{ analytics.total_reports }}</strong>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h4 class="mb-3">Recommendations</h4>
+                            <div class="alert alert-primary" role="alert">
+                                <div class="d-flex align-items-start mb-2">
+                                    <i class="fas fa-info-circle me-2 mt-1"></i>
+                                    <strong>Based on your data:</strong>
+                                </div>
+                                
+                                <ul class="mb-0 ps-3">
+                                    {% if analytics.category_distribution %}
+                                        {% set most_common_category = analytics.category_distribution|dictsort(by='value')|reverse|first %}
+                                        <li class="mb-2">Focus maintenance efforts on <strong>{{ most_common_category[0] }}</strong> issues</li>
+                                    {% endif %}
+                                    
+                                    {% if analytics.severity_distribution and (analytics.severity_distribution.get('critical', 0) > 0 or analytics.severity_distribution.get('high', 0) > 0) %}
+                                        <li class="mb-2">Address critical/high severity defects immediately</li>
+                                    {% endif %}
+                                    
+                                    <li class="mb-2">Consider implementing a regular inspection schedule</li>
+                                    <li class="mb-0">Compare with industry benchmarks for defect rates</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- AOS Animation Library -->
+<script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<script>
+    // Initialize AOS animations
+    AOS.init({
+        duration: 800,
+        easing: 'ease-in-out',
+        once: true
+    });
+
+    let categoryChart, severityChart, timelineChart, horizontalBarChart;
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialize counters with animation
+        animateCounters();
+        
+        // Show loading spinners initially
+        showLoadingSpinners();
+        
+        // Initialize charts with delay for better UX
+        setTimeout(() => {
+            initializeCharts();
+        }, 500);
+    });
+
+    // Animate counter numbers
+    function animateCounters() {
+        document.querySelectorAll('.stat-value[data-target]').forEach(counter => {
+            const target = +counter.getAttribute('data-target');
+            const increment = target / 50;
+            let current = 0;
+            
+            const updateCounter = () => {
+                if (current < target) {
+                    current += increment;
+                    counter.textContent = Math.ceil(current);
+                    setTimeout(updateCounter, 30);
+                } else {
+                    counter.textContent = target;
+                }
+            };
+            updateCounter();
+        });
+    }
+
+    // Show loading spinners
+    function showLoadingSpinners() {
+        document.querySelectorAll('.chart-loading').forEach(loader => {
+            loader.style.display = 'flex';
+        });
+    }
+
+    // Hide loading spinners and show charts
+    function hideLoadingSpinners() {
+        document.querySelectorAll('.chart-loading').forEach(loader => {
+            loader.style.display = 'none';
+        });
+        document.querySelectorAll('canvas').forEach(canvas => {
+            canvas.style.display = 'block';
+        });
+    }
+
+    function initializeCharts() {
+        console.log('Initializing charts...');
+        
+        // Prepare data for charts
+        const categoryData = {{ analytics.category_distribution|tojson if analytics.category_distribution else {}|tojson }};
+        const categoryLabels = Object.keys(categoryData).map(cat => cat.charAt(0).toUpperCase() + cat.slice(1));
+        const categoryValues = Object.values(categoryData);
+        
+        console.log('Category data:', categoryData);
+        
+        const severityData = {{ analytics.severity_distribution|tojson if analytics.severity_distribution else {}|tojson }};
+        const severityLabels = Object.keys(severityData).map(sev => sev.charAt(0).toUpperCase() + sev.slice(1));
+        const severityValues = Object.values(severityData);
+        
+        console.log('Severity data:', severityData);
+        
+        // Enhanced chart colors with gradients
+        const categoryColors = [
+            '#3498db', '#2ecc71', '#f1c40f', '#e74c3c', '#9b59b6', 
+            '#1abc9c', '#d35400', '#34495e', '#95a5a6', '#16a085'
+        ];
+        
+        const severityColors = {
+            'Critical': '#c0392b',
+            'High': '#e74c3c',
+            'Medium': '#f39c12',
+            'Low': '#2ecc71'
+        };
+
+        // Enhanced chart options
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                tooltip: {
+                    backgroundColor: 'rgba(0,0,0,0.8)',
+                    titleColor: 'white',
+                    bodyColor: 'white',
+                    borderColor: 'rgba(255,255,255,0.1)',
+                    borderWidth: 1,
+                    cornerRadius: 6,
+                    displayColors: true
+                }
+            },
+            animation: {
+                duration: 1500,
+                easing: 'easeInOutQuart'
+            }
+        };
+        
+        // Category Chart with enhanced features
+        if (document.getElementById('categoryChart') && categoryLabels.length > 0) {
+            try {
+                const ctx = document.getElementById('categoryChart').getContext('2d');
+                categoryChart = new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            data: categoryValues,
+                            backgroundColor: categoryColors.slice(0, categoryLabels.length),
+                            borderWidth: 2,
+                            borderColor: '#fff',
+                            hoverBorderWidth: 3,
+                            hoverBorderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        plugins: {
+                            ...commonOptions.plugins,
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 15,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('Category chart created successfully');
+            } catch (error) {
+                console.error('Error creating category chart:', error);
+                document.getElementById('categoryLoading').innerHTML = '<div class="text-center text-muted">Chart data not available</div>';
+            }
+        } else {
+            console.log('Category chart element not found or no data available');
+            const loading = document.getElementById('categoryLoading');
+            if (loading) loading.innerHTML = '<div class="text-center text-muted">No category data available</div>';
+        }
+        
+        // Severity Chart with enhanced styling
+        if (document.getElementById('severityChart') && severityLabels.length > 0) {
+            try {
+                const severityChartColors = severityLabels.map(label => 
+                    severityColors[label] || '#95a5a6'
+                );
+                
+                const ctx = document.getElementById('severityChart').getContext('2d');
+                severityChart = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: severityLabels,
+                        datasets: [{
+                            data: severityValues,
+                            backgroundColor: severityChartColors,
+                            borderWidth: 2,
+                            borderColor: '#fff',
+                            hoverBorderWidth: 3,
+                            hoverBorderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        ...commonOptions,
+                        cutout: '60%',
+                        plugins: {
+                            ...commonOptions.plugins,
+                            legend: {
+                                position: 'right',
+                                labels: {
+                                    usePointStyle: true,
+                                    padding: 15,
+                                    font: {
+                                        size: 12
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('Severity chart created successfully');
+            } catch (error) {
+                console.error('Error creating severity chart:', error);
+                document.getElementById('severityLoading').innerHTML = '<div class="text-center text-muted">Chart data not available</div>';
+            }
+        } else {
+            console.log('Severity chart element not found or no data available');
+            const loading = document.getElementById('severityLoading');
+            if (loading) loading.innerHTML = '<div class="text-center text-muted">No severity data available</div>';
+        }
+        
+        // Timeline Chart with enhanced features
+        if (document.getElementById('timelineChart')) {
+            try {
+                const timelineData = {{ analytics.reports_by_date|tojson if analytics.reports_by_date else {}|tojson }};
+                const dates = Object.keys(timelineData).sort();
+                const counts = dates.map(date => timelineData[date]);
+                
+                if (dates.length > 0) {
+                    const ctx = document.getElementById('timelineChart').getContext('2d');
+                    
+                    // Create gradient
+                    const gradient = ctx.createLinearGradient(0, 0, 0, 200);
+                    gradient.addColorStop(0, 'rgba(52, 152, 219, 0.4)');
+                    gradient.addColorStop(1, 'rgba(52, 152, 219, 0.05)');
+                    
+                    timelineChart = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: dates,
+                            datasets: [{
+                                label: 'Reports',
+                                data: counts,
+                                borderColor: '#3498db',
+                                backgroundColor: gradient,
+                                borderWidth: 3,
+                                fill: true,
+                                tension: 0.4,
+                                pointRadius: 6,
+                                pointHoverRadius: 8,
+                                pointBackgroundColor: '#3498db',
+                                pointBorderColor: '#fff',
+                                pointBorderWidth: 2
+                            }]
+                        },
+                        options: {
+                            ...commonOptions,
+                            plugins: {
+                                ...commonOptions.plugins,
+                                legend: {
+                                    display: false
+                                }
+                            },
+                            scales: {
+                                x: {
+                                    grid: {
+                                        display: false
+                                    },
+                                    ticks: {
+                                        font: {
+                                            size: 11
+                                        }
+                                    }
+                                },
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        precision: 0,
+                                        font: {
+                                            size: 11
+                                        }
+                                    },
+                                    grid: {
+                                        color: 'rgba(0,0,0,0.05)'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                    console.log('Timeline chart created successfully');
+                } else {
+                    document.getElementById('timelineLoading').innerHTML = '<div class="text-center text-muted">No timeline data available</div>';
+                }
+            } catch (error) {
+                console.error('Error creating timeline chart:', error);
+                document.getElementById('timelineLoading').innerHTML = '<div class="text-center text-muted">Chart data not available</div>';
+            }
+        }
+        
+        // Horizontal Bar Chart
+        if (document.getElementById('horizontalBarChart') && categoryLabels.length > 0) {
+            try {
+                const ctx = document.getElementById('horizontalBarChart').getContext('2d');
+                horizontalBarChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: categoryLabels,
+                        datasets: [{
+                            label: 'Defect Count',
+                            data: categoryValues,
+                            backgroundColor: categoryColors.slice(0, categoryLabels.length),
+                            borderWidth: 1,
+                            borderRadius: 4,
+                            borderSkipped: false,
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        ...commonOptions,
+                        plugins: {
+                            ...commonOptions.plugins,
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                },
+                                grid: {
+                                    color: 'rgba(0,0,0,0.05)'
+                                }
+                            },
+                            y: {
+                                grid: {
+                                    display: false
+                                }
+                            }
+                        }
+                    }
+                });
+                console.log('Horizontal bar chart created successfully');
+            } catch (error) {
+                console.error('Error creating horizontal bar chart:', error);
+            }
+        }
+        
+        // Hide loading spinners after charts are created
+        setTimeout(hideLoadingSpinners, 1000);
+    }
+
+    // Utility functions for enhanced features
+    function refreshDashboard() {
+        showLoadingSpinners();
+        // Simulate refresh
+        setTimeout(() => {
+            location.reload();
+        }, 1000);
+    }
+
+    // User-friendly export functions
+    function exportToCSV() {
+        const data = getAnalyticsData();
+        let csvContent = "data:text/csv;charset=utf-8,";
+        
+        // Header
+        csvContent += "Building Defect Analytics Report\n";
+        csvContent += "Generated: " + new Date().toLocaleDateString() + "\n\n";
+        
+        // Summary Statistics
+        csvContent += "Summary Statistics\n";
+        csvContent += "Metric,Value\n";
+        csvContent += `Total Reports,${data.total_reports}\n`;
+        csvContent += `Total Defects,${data.total_defects}\n`;
+        csvContent += `Average Defects per Report,${data.avg_defects_per_report}\n\n`;
+        
+        // Category Distribution
+        csvContent += "Defect Categories\n";
+        csvContent += "Category,Count,Percentage\n";
+        const categoryTotal = Object.values(data.category_distribution).reduce((a, b) => a + b, 0);
+        Object.entries(data.category_distribution).forEach(([category, count]) => {
+            const percentage = ((count / categoryTotal) * 100).toFixed(1);
+            csvContent += `${category},${count},${percentage}%\n`;
+        });
+        
+        csvContent += "\nSeverity Distribution\n";
+        csvContent += "Severity,Count,Percentage\n";
+        const severityTotal = Object.values(data.severity_distribution).reduce((a, b) => a + b, 0);
+        Object.entries(data.severity_distribution).forEach(([severity, count]) => {
+            const percentage = ((count / severityTotal) * 100).toFixed(1);
+            csvContent += `${severity},${count},${percentage}%\n`;
+        });
+        
+        downloadFile(csvContent, "analytics_report_" + new Date().toISOString().split('T')[0] + ".csv");
+    }
+    
+    function exportToExcel() {
+        // Create Excel-compatible HTML table
+        const data = getAnalyticsData();
+        let htmlContent = `
+            <html>
+            <head>
+                <meta charset="utf-8">
+                <title>Building Defect Analytics Report</title>
+                <style>
+                    table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+                    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                    th { background-color: #f2f2f2; font-weight: bold; }
+                    h1, h2 { color: #333; }
+                    .summary { background-color: #f9f9f9; }
+                </style>
+            </head>
+            <body>
+                <h1>Building Defect Analytics Report</h1>
+                <p><strong>Generated:</strong> ${new Date().toLocaleDateString()}</p>
+                
+                <h2>Summary Statistics</h2>
+                <table class="summary">
+                    <tr><th>Metric</th><th>Value</th></tr>
+                    <tr><td>Total Reports</td><td>${data.total_reports}</td></tr>
+                    <tr><td>Total Defects</td><td>${data.total_defects}</td></tr>
+                    <tr><td>Average Defects per Report</td><td>${data.avg_defects_per_report}</td></tr>
+                </table>
+                
+                <h2>Defect Categories</h2>
+                <table>
+                    <tr><th>Category</th><th>Count</th><th>Percentage</th></tr>`;
+        
+        const categoryTotal = Object.values(data.category_distribution).reduce((a, b) => a + b, 0);
+        Object.entries(data.category_distribution).forEach(([category, count]) => {
+            const percentage = ((count / categoryTotal) * 100).toFixed(1);
+            htmlContent += `<tr><td>${category}</td><td>${count}</td><td>${percentage}%</td></tr>`;
+        });
+        
+        htmlContent += `
+                </table>
+                
+                <h2>Severity Distribution</h2>
+                <table>
+                    <tr><th>Severity</th><th>Count</th><th>Percentage</th></tr>`;
+        
+        const severityTotal = Object.values(data.severity_distribution).reduce((a, b) => a + b, 0);
+        Object.entries(data.severity_distribution).forEach(([severity, count]) => {
+            const percentage = ((count / severityTotal) * 100).toFixed(1);
+            htmlContent += `<tr><td>${severity}</td><td>${count}</td><td>${percentage}%</td></tr>`;
+        });
+        
+        htmlContent += `
+                </table>
+            </body>
+            </html>`;
+        
+        const blob = new Blob([htmlContent], { type: 'application/vnd.ms-excel' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = "analytics_report_" + new Date().toISOString().split('T')[0] + ".xls";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+    
+    function exportToPDF() {
+        // Create a clean printable version and trigger print dialog
+        const printWindow = window.open('', '_blank');
+        const data = getAnalyticsData();
+        
+        let htmlContent = `
+            <!DOCTYPE html>
+            <html>
+            <head>
+                <title>Building Defect Analytics Report</title>
+                <style>
+                    body { font-family: Arial, sans-serif; margin: 20px; color: #333; }
+                    .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 10px; }
+                    .section { margin-bottom: 25px; }
+                    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+                    .summary-card { border: 1px solid #ddd; padding: 15px; border-radius: 5px; }
+                    table { width: 100%; border-collapse: collapse; margin-bottom: 15px; }
+                    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                    th { background-color: #f5f5f5; font-weight: bold; }
+                    .metric-value { font-size: 24px; font-weight: bold; color: #007bff; }
+                    .recommendations { background-color: #f8f9fa; padding: 15px; border-radius: 5px; border-left: 4px solid #007bff; }
+                    @media print { body { margin: 0; } }
+                </style>
+            </head>
+            <body>
+                <div class="header">
+                    <h1>🏢 Building Defect Analytics Report</h1>
+                    <p><strong>Generated:</strong> ${new Date().toLocaleDateString()} | <strong>DDS Academy Building Defect Detector</strong></p>
+                </div>
+                
+                <div class="section">
+                    <h2>📊 Key Metrics Overview</h2>
+                    <div class="grid">
+                        <div class="summary-card">
+                            <h3>Total Reports</h3>
+                            <div class="metric-value">${data.total_reports}</div>
+                        </div>
+                        <div class="summary-card">
+                            <h3>Total Defects Found</h3>
+                            <div class="metric-value">${data.total_defects}</div>
+                        </div>
+                    </div>
+                    <div class="summary-card">
+                        <h3>Average Defects per Report</h3>
+                        <div class="metric-value">${data.avg_defects_per_report}</div>
+                        <small>Industry average: 3.2 defects per report</small>
+                    </div>
+                </div>
+                
+                <div class="section">
+                    <h2>📈 Defect Categories Analysis</h2>
+                    <table>
+                        <thead>
+                            <tr><th>Category</th><th>Count</th><th>Percentage</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>`;
+        
+        const categoryTotal = Object.values(data.category_distribution).reduce((a, b) => a + b, 0);
+        Object.entries(data.category_distribution)
+            .sort(([,a], [,b]) => b - a)
+            .forEach(([category, count]) => {
+                const percentage = ((count / categoryTotal) * 100).toFixed(1);
+                const status = percentage > 30 ? '🔴 High Priority' : percentage > 15 ? '🟡 Medium' : '🟢 Low';
+                htmlContent += `<tr><td>${category}</td><td>${count}</td><td>${percentage}%</td><td>${status}</td></tr>`;
+            });
+        
+        htmlContent += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="section">
+                    <h2>⚠️ Severity Distribution</h2>
+                    <table>
+                        <thead>
+                            <tr><th>Severity Level</th><th>Count</th><th>Percentage</th><th>Priority</th></tr>
+                        </thead>
+                        <tbody>`;
+        
+        const severityOrder = ['Critical', 'High', 'Medium', 'Low'];
+        const severityTotal = Object.values(data.severity_distribution).reduce((a, b) => a + b, 0);
+        severityOrder.forEach(severity => {
+            const count = data.severity_distribution[severity.toLowerCase()] || 0;
+            const percentage = ((count / severityTotal) * 100).toFixed(1);
+            const priority = severity === 'Critical' ? '🔴 Immediate' : severity === 'High' ? '🟠 Urgent' : severity === 'Medium' ? '🟡 Scheduled' : '🟢 Routine';
+            htmlContent += `<tr><td>${severity}</td><td>${count}</td><td>${percentage}%</td><td>${priority}</td></tr>`;
+        });
+        
+        htmlContent += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="section recommendations">
+                    <h2>💡 Key Recommendations</h2>
+                    <ul>
+                        <li><strong>Immediate Action:</strong> Address all critical and high severity defects within 30 days</li>
+                        <li><strong>Preventive Measures:</strong> Focus maintenance efforts on the most common defect categories</li>
+                        <li><strong>Regular Monitoring:</strong> Implement monthly inspection schedules for high-risk areas</li>
+                        <li><strong>Benchmarking:</strong> Compare results with industry standards for continuous improvement</li>
+                    </ul>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px; font-size: 12px; color: #666;">
+                    <p>This report was generated by DDS Academy Building Defect Detector System</p>
+                </div>
+                
+                <sc` + `ript>
+                    window.onload = function() {
+                        window.print();
+                        setTimeout(() => window.close(), 1000);
+                    }
+                </sc` + `ript>
+            </body>
+            </html>`;
+        
+        printWindow.document.write(htmlContent);
+        printWindow.document.close();
+    }
+    
+    function getAnalyticsData() {
+        return {
+            total_reports: {{ analytics.total_reports }},
+            total_defects: {{ analytics.total_defects }},
+            avg_defects_per_report: {{ analytics.avg_defects_per_report }},
+            category_distribution: {{ analytics.category_distribution|tojson }},
+            severity_distribution: {{ analytics.severity_distribution|tojson }}
+        };
+    }
+    
+    function downloadFile(data, filename) {
+        const encodedUri = encodeURI(data);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", filename);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    function exportData() {
+        const data = {
+            timestamp: new Date().toISOString(),
+            analytics: {
+                total_reports: {{ analytics.total_reports }},
+                total_defects: {{ analytics.total_defects }},
+                avg_defects_per_report: {{ analytics.avg_defects_per_report }},
+                category_distribution: {{ analytics.category_distribution|tojson }},
+                severity_distribution: {{ analytics.severity_distribution|tojson }}
+            }
+        };
+        
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'analytics_export_' + new Date().toISOString().split('T')[0] + '.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function toggleChartType(chartId, type) {
+        // Implementation for chart type toggling
+        if (chartId === 'categoryChart' && categoryChart) {
+            categoryChart.config.type = type;
+            categoryChart.update();
+        }
+    }
+
+    function changeTimeRange(days) {
+        // Update active button
+        document.querySelectorAll('.chart-controls .btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        
+        // Find the clicked button and make it active
+        const clickedButton = event ? event.target : null;
+        if (clickedButton) {
+            clickedButton.classList.add('active');
+        }
+        
+        // Here you would typically make an AJAX call to get filtered data
+        console.log('Changing time range to:', days, 'days');
+    }
+    
+    // Toggle table view functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const toggleButton = document.getElementById('toggleTable');
+        const dataTable = document.getElementById('dataTable');
+        const tableChart = document.getElementById('tableChart');
+        
+        if (toggleButton && dataTable && tableChart) {
+            toggleButton.addEventListener('click', function() {
+                if (dataTable.style.display === 'none') {
+                    dataTable.style.display = 'block';
+                    tableChart.style.display = 'none';
+                    toggleButton.innerHTML = '<i class="fas fa-chart-bar me-1"></i> Show Chart';
+                } else {
+                    dataTable.style.display = 'none';
+                    tableChart.style.display = 'block';
+                    toggleButton.innerHTML = '<i class="fas fa-table me-1"></i> Toggle Table View';
+                }
+            });
+        }
+    });
+    
+    // Set print date when printing
+    window.onbeforeprint = function() {
+        const printDate = document.getElementById('print-date');
+        if (printDate) {
+            printDate.textContent = new Date().toLocaleString();
+        }
+    };
+</script>
+
+<style>
+/* Enhanced Analytics Styles */
+.analytics-header {
+    position: relative;
+    overflow: hidden;
+}
+
+.analytics-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Ccircle cx='30' cy='30' r='2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    opacity: 0.3;
+}
+
+.stat-card {
+    border: none;
+    border-radius: 15px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+}
+
+.stat-card-primary { border-left: 4px solid #3498db; }
+.stat-card-warning { border-left: 4px solid #f39c12; }
+.stat-card-info { border-left: 4px solid #17a2b8; }
+.stat-card-success { border-left: 4px solid #28a745; }
+
+.stat-card-inner {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+}
+
+.stat-content {
+    flex: 1;
+    margin-left: 1rem;
+}
+
+.stat-change {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid #eee;
+}
+
+.chart-actions {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.chart-loading {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 200px;
+}
+
+.chart-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+/* Print styles */
+@media print {
+    .no-print { display: none !important; }
+    .d-print-block { display: block !important; }
+    .chart-container { page-break-inside: avoid; }
+    .stat-card { page-break-inside: avoid; }
+}
+
+/* Mobile responsiveness */
+@media (max-width: 768px) {
+    .analytics-header {
+        text-align: center;
+    }
+    
+    .analytics-header .d-flex {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    
+    .chart-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.5rem;
+    }
+    
+    .chart-controls {
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}

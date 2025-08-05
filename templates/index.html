@@ -1,0 +1,1245 @@
+{% extends 'base.html' %}
+
+{% block title %}Building Defect Detector - DDS Academy{% endblock %}
+
+{% block content %}
+<!-- Enhanced Hero Section with Animations -->
+<section class="hero-section" data-aos="fade-down">
+    <div class="hero-pattern"></div>
+    <div class="hero-particles"></div>
+    <div class="container">
+        <div class="row align-items-center min-vh-75">
+            <div class="col-lg-7 hero-content">
+                <div class="hero-badge mb-3" data-aos="zoom-in" data-aos-delay="100">
+                    <i class="fas fa-award me-2"></i>
+                    DDS Academy AI Challenge 2025
+                </div>
+                <h1 class="display-3 hero-title mb-4" data-aos="fade-right" data-aos-delay="200">
+                    <span class="gradient-text">Building Defect</span><br>
+                    <span class="hero-highlight">AI Detector</span>
+                </h1>
+                <p class="lead hero-subtitle mb-4" data-aos="fade-right" data-aos-delay="300">
+                    Leverage cutting-edge AI technology to automatically analyze building survey reports, 
+                    detect construction defects with <strong>95% accuracy</strong>, and generate actionable 
+                    maintenance recommendations for safer buildings.
+                </p>
+                <div class="hero-stats mb-4" data-aos="fade-up" data-aos-delay="400">
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="10">0</div>
+                        <div class="stat-label">Defect Types</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="95">0</div>
+                        <div class="stat-label">% Accuracy</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" data-count="3">0</div>
+                        <div class="stat-label">File Formats</div>
+                    </div>
+                </div>
+                <div class="d-flex flex-wrap gap-3" data-aos="fade-up" data-aos-delay="500">
+                    <a href="#upload-section" class="btn btn-hero-primary btn-lg px-5 scroll-to">
+                        <i class="fas fa-upload me-2"></i> Start Analysis
+                        <span class="btn-glow"></span>
+                    </a>
+                    <a href="{{ url_for('analytics_dashboard') }}" class="btn btn-hero-secondary btn-lg px-5">
+                        <i class="fas fa-chart-line me-2"></i> View Analytics
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-5 d-none d-lg-block">
+                <div class="hero-visual" data-aos="zoom-in" data-aos-delay="600">
+                    <div class="building-illustration">
+                        <i class="fas fa-building animated-icon"></i>
+                        <div class="scan-lines"></div>
+                        <div class="detection-points">
+                            <div class="point point-1"></div>
+                            <div class="point point-2"></div>
+                            <div class="point point-3"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Main Content -->
+<div class="container mb-5">
+    <!-- Enhanced Features Section -->
+    <section class="mb-5" data-aos="fade-up" data-aos-delay="200">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">
+                <span class="gradient-text">Powerful AI Features</span>
+            </h2>
+            <p class="lead text-muted">Advanced technology for comprehensive building defect analysis</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4" data-aos="flip-left" data-aos-delay="100">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon ai-icon">
+                            <i class="fas fa-robot"></i>
+                            <div class="icon-glow"></div>
+                        </div>
+                        <h3 class="card-title">AI-Powered Analysis</h3>
+                        <p class="card-text">Our advanced machine learning algorithms automatically detect and classify 10 different types of building defects with 95% accuracy using natural language processing.</p>
+                        <div class="feature-badge">
+                            <i class="fas fa-star me-1"></i> Advanced ML
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="flip-left" data-aos-delay="200">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon chart-icon">
+                            <i class="fas fa-chart-bar"></i>
+                            <div class="icon-glow"></div>
+                        </div>
+                        <h3 class="card-title">Visual Insights</h3>
+                        <p class="card-text">Interactive dashboards and animated visualizations help you understand defect patterns, trends, and prioritize maintenance actions with data-driven insights.</p>
+                        <div class="feature-badge">
+                            <i class="fas fa-chart-line me-1"></i> Real-time Data
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4" data-aos="flip-left" data-aos-delay="300">
+                <div class="card feature-card h-100">
+                    <div class="card-body text-center p-4">
+                        <div class="feature-icon file-icon">
+                            <i class="fas fa-file-alt"></i>
+                            <div class="icon-glow"></div>
+                        </div>
+                        <h3 class="card-title">Multi-Format Support</h3>
+                        <p class="card-text">Upload building survey reports in various formats including PDF, DOCX, DOC, and TXT files up to 16MB with intelligent text extraction and processing.</p>
+                        <div class="feature-badge">
+                            <i class="fas fa-upload me-1"></i> Smart Upload
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enhanced Upload Section -->
+    <section id="upload-section" class="mb-5" data-aos="fade-up" data-aos-delay="100">
+        <div class="card upload-card shadow-lg border-0">
+            <div class="card-header bg-gradient-primary text-white">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h2 class="h4 mb-0">
+                        <i class="fas fa-upload me-2"></i> Upload Building Survey Report
+                    </h2>
+                    <div class="upload-progress" id="upload-progress" style="display: none;">
+                        <div class="progress" style="width: 150px; height: 8px;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('upload_file') }}" method="post" enctype="multipart/form-data" id="upload-form">
+                    <div class="mb-4">
+                        <div class="upload-area enhanced" id="upload-area">
+                            <div class="upload-visual">
+                                <div class="upload-icon" id="upload-icon">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                </div>
+                                <div class="upload-animation">
+                                    <div class="pulse-ring"></div>
+                                    <div class="pulse-ring-2"></div>
+                                </div>
+                            </div>
+                            <div class="upload-content">
+                                <h4 class="upload-title">Drag & Drop File Here</h4>
+                                <p class="text-muted mb-2">or click to browse your files</p>
+                                <div class="upload-specs">
+                                    <span class="badge bg-primary me-2">
+                                        <i class="fas fa-file-pdf me-1"></i> PDF
+                                    </span>
+                                    <span class="badge bg-success me-2">
+                                        <i class="fas fa-file-word me-1"></i> DOCX
+                                    </span>
+                                    <span class="badge bg-info me-2">
+                                        <i class="fas fa-file-alt me-1"></i> TXT
+                                    </span>
+                                    <span class="badge bg-warning">
+                                        <i class="fas fa-weight-hanging me-1"></i> Max 16MB
+                                    </span>
+                                </div>
+                            </div>
+                            <div id="file-preview" class="file-preview mt-3" style="display: none;">
+                                <div class="file-info">
+                                    <div class="file-icon-preview">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                    <div class="file-details">
+                                        <div class="file-name"></div>
+                                        <div class="file-size text-muted"></div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-danger remove-file" onclick="removeFile()">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="file" id="file-upload" name="file" class="d-none" accept=".pdf,.docx,.doc,.txt">
+                    </div>
+                    
+                    <!-- Upload Options -->
+                    <div class="upload-options mb-4" style="display: none;" id="upload-options">
+                        <h5 class="mb-3">Analysis Options</h5>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="enableML" checked>
+                                    <label class="form-check-label" for="enableML">
+                                        <i class="fas fa-robot me-2 text-primary"></i>
+                                        Enable AI Analysis
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="generateReport" checked>
+                                    <label class="form-check-label" for="generateReport">
+                                        <i class="fas fa-file-pdf me-2 text-success"></i>
+                                        Generate PDF Report
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                        <button type="submit" class="btn btn-primary btn-lg px-5 enhanced-btn" id="analyze-btn" disabled>
+                            <span class="btn-text">
+                                <i class="fas fa-search me-2"></i> Analyze Report
+                            </span>
+                            <span class="btn-loader" style="display: none;">
+                                <i class="fas fa-spinner fa-spin me-2"></i> Processing...
+                            </span>
+                        </button>
+                        <a href="{{ url_for('test_sample') }}" class="btn btn-outline-secondary btn-lg px-5">
+                            <i class="fas fa-vial me-2"></i> Test with Sample
+                        </a>
+                        <button type="button" class="btn btn-outline-info btn-lg px-5" onclick="showUploadTips()">
+                            <i class="fas fa-lightbulb me-2"></i> Upload Tips
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Enhanced Recent Reports Section -->
+    {% if recent_reports %}
+    <section class="mb-5" data-aos="fade-up" data-aos-delay="200">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0">
+                <i class="fas fa-clock text-primary me-2"></i>
+                Recent Analysis Reports
+            </h2>
+            <a href="{{ url_for('reports_history') }}" class="btn btn-outline-primary">
+                <i class="fas fa-history me-2"></i> View All Reports
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for report in recent_reports %}
+            <div class="col-md-4" data-aos="zoom-in" data-aos-delay="{{ loop.index * 100 }}">
+                <div class="card report-card h-100 shadow-sm">
+                    <div class="card-header bg-gradient-light">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <h5 class="mb-0 text-truncate me-2">
+                                <i class="fas fa-file-alt text-primary me-2"></i>
+                                {{ report.filename[:20] }}{{ '...' if report.filename|length > 20 else '' }}
+                            </h5>
+                            {% set risk_class = 'danger' if report.total_defects > 10 else 'warning' if report.total_defects > 5 else 'success' %}
+                            <span class="badge bg-{{ risk_class }} rounded-pill">
+                                {{ report.total_defects }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="report-meta mb-3">
+                            <small class="text-muted d-block">
+                                <i class="fas fa-calendar me-1"></i>
+                                Uploaded: {{ report.upload_date.split()[0] if report.upload_date else 'N/A' }}
+                            </small>
+                            <small class="text-muted d-block">
+                                <i class="fas fa-clock me-1"></i>
+                                {{ report.upload_date.split()[1] if report.upload_date and ' ' in report.upload_date else '' }}
+                            </small>
+                        </div>
+                        <div class="defect-summary mb-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="fw-semibold">Defects Found:</span>
+                                <span class="h5 mb-0 text-{{ risk_class }}">{{ report.total_defects }}</span>
+                            </div>
+                            <div class="progress mt-2" style="height: 6px;">
+                                {% set progress = (report.total_defects / 20 * 100) if report.total_defects <= 20 else 100 %}
+                                <div class="progress-bar bg-{{ risk_class }}" role="progressbar" 
+                                     style="width: {{ progress }}%" aria-valuenow="{{ report.total_defects }}" 
+                                     aria-valuemin="0" aria-valuemax="20"></div>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <a href="{{ url_for('view_report', report_id=report.id) }}" 
+                               class="btn btn-primary btn-sm">
+                                <i class="fas fa-eye me-1"></i> View Analysis
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    
+    <!-- Enhanced How It Works -->
+    <section class="mb-5" data-aos="fade-up" data-aos-delay="100">
+        <div class="text-center mb-5">
+            <h2 class="display-5 fw-bold mb-3">
+                <span class="gradient-text">How It Works</span>
+            </h2>
+            <p class="lead text-muted">Simple 4-step process for comprehensive building defect analysis</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="100">
+                <div class="card process-card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="process-number mb-3">
+                            <span class="number">1</span>
+                            <div class="number-glow"></div>
+                        </div>
+                        <div class="process-icon mb-3">
+                            <i class="fas fa-upload"></i>
+                        </div>
+                        <h4 class="card-title">Upload Report</h4>
+                        <p class="text-muted">Upload your building survey in PDF, DOCX, DOC, or TXT format with intelligent file processing</p>
+                        <div class="process-arrow d-none d-md-block">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="200">
+                <div class="card process-card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="process-number mb-3">
+                            <span class="number">2</span>
+                            <div class="number-glow"></div>
+                        </div>
+                        <div class="process-icon mb-3">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h4 class="card-title">AI Analysis</h4>
+                        <p class="text-muted">Our advanced AI identifies defects, categorizes them by type, and assigns accurate severity levels</p>
+                        <div class="process-arrow d-none d-md-block">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="300">
+                <div class="card process-card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="process-number mb-3">
+                            <span class="number">3</span>
+                            <div class="number-glow"></div>
+                        </div>
+                        <div class="process-icon mb-3">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h4 class="card-title">View Results</h4>
+                        <p class="text-muted">Review detailed analysis with interactive charts, visual insights, and comprehensive reports</p>
+                        <div class="process-arrow d-none d-md-block">
+                            <i class="fas fa-arrow-right"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3" data-aos="fade-up" data-aos-delay="400">
+                <div class="card process-card h-100 text-center">
+                    <div class="card-body p-4">
+                        <div class="process-number mb-3">
+                            <span class="number">4</span>
+                            <div class="number-glow"></div>
+                        </div>
+                        <div class="process-icon mb-3">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <h4 class="card-title">Take Action</h4>
+                        <p class="text-muted">Use AI-generated recommendations to prioritize maintenance activities and ensure building safety</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- AOS Animation Library -->
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<script>
+// Initialize AOS animations
+AOS.init({
+    duration: 800,
+    easing: 'ease-in-out',
+    once: true,
+    offset: 50
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize components
+    initializeUpload();
+    initializeAnimations();
+    initializeScrollEffects();
+    
+    // Animate hero stats
+    animateCounters();
+});
+
+// Enhanced upload functionality
+function initializeUpload() {
+    const uploadArea = document.getElementById('upload-area');
+    const fileUpload = document.getElementById('file-upload');
+    const filePreview = document.getElementById('file-preview');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const uploadOptions = document.getElementById('upload-options');
+    const uploadForm = document.getElementById('upload-form');
+    
+    // Click handler
+    uploadArea.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        fileUpload.click();
+    });
+    
+    // File selection handler
+    fileUpload.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            handleFileSelection(this.files[0]);
+        } else {
+            clearFileSelection();
+        }
+    });
+    
+    // Drag and drop functionality
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        uploadArea.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight() {
+        uploadArea.classList.add('drag-over');
+        uploadArea.style.transform = 'scale(1.02)';
+    }
+    
+    function unhighlight() {
+        uploadArea.classList.remove('drag-over');
+        uploadArea.style.transform = 'scale(1)';
+    }
+    
+    uploadArea.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files && files.length) {
+            fileUpload.files = files;
+            handleFileSelection(files[0]);
+        }
+    }
+    
+    function handleFileSelection(file) {
+        // Show file preview
+        showFilePreview(file);
+        
+        // Enable analyze button
+        analyzeBtn.disabled = false;
+        analyzeBtn.classList.add('btn-ready');
+        
+        // Show upload options
+        uploadOptions.style.display = 'block';
+        
+        // Add success animation
+        uploadArea.classList.add('file-selected');
+        
+        // Animate upload area
+        uploadArea.style.borderColor = 'var(--bs-success)';
+        uploadArea.style.backgroundColor = 'rgba(25, 135, 84, 0.05)';
+    }
+    
+    function showFilePreview(file) {
+        const fileName = file.name;
+        const fileSize = formatFileSize(file.size);
+        const fileType = getFileType(fileName);
+        
+        document.querySelector('.file-name').textContent = fileName;
+        document.querySelector('.file-size').textContent = fileSize;
+        
+        // Update file icon based on type
+        const fileIcon = document.querySelector('.file-icon-preview i');
+        fileIcon.className = `fas ${getFileIcon(fileType)}`;
+        
+        filePreview.style.display = 'block';
+        
+        // Animate preview appearance
+        filePreview.style.opacity = '0';
+        filePreview.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            filePreview.style.transition = 'all 0.3s ease';
+            filePreview.style.opacity = '1';
+            filePreview.style.transform = 'translateY(0)';
+        }, 100);
+    }
+    
+    // Form submission with loading state
+    uploadForm.addEventListener('submit', function(e) {
+        const btnText = analyzeBtn.querySelector('.btn-text');
+        const btnLoader = analyzeBtn.querySelector('.btn-loader');
+        
+        // Show loading state
+        btnText.style.display = 'none';
+        btnLoader.style.display = 'inline';
+        analyzeBtn.disabled = true;
+        
+        // Show progress animation
+        showUploadProgress();
+    });
+}
+
+// File removal function
+function removeFile() {
+    const fileUpload = document.getElementById('file-upload');
+    const filePreview = document.getElementById('file-preview');
+    const analyzeBtn = document.getElementById('analyze-btn');
+    const uploadArea = document.getElementById('upload-area');
+    const uploadOptions = document.getElementById('upload-options');
+    
+    fileUpload.value = '';
+    filePreview.style.display = 'none';
+    analyzeBtn.disabled = true;
+    analyzeBtn.classList.remove('btn-ready');
+    uploadOptions.style.display = 'none';
+    
+    uploadArea.classList.remove('file-selected');
+    uploadArea.style.borderColor = '';
+    uploadArea.style.backgroundColor = '';
+}
+
+// Upload progress animation
+function showUploadProgress() {
+    const progressContainer = document.getElementById('upload-progress');
+    const progressBar = progressContainer.querySelector('.progress-bar');
+    
+    progressContainer.style.display = 'block';
+    
+    let progress = 0;
+    const interval = setInterval(() => {
+        progress += Math.random() * 15;
+        if (progress > 95) progress = 95;
+        
+        progressBar.style.width = progress + '%';
+        
+        if (progress >= 95) {
+            clearInterval(interval);
+        }
+    }, 200);
+}
+
+// Helper functions
+function formatFileSize(bytes) {
+    if (bytes === 0) return '0 Bytes';
+    const k = 1024;
+    const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+    const i = Math.floor(Math.log(bytes) / Math.log(k));
+    return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+}
+
+function getFileType(fileName) {
+    const extension = fileName.split('.').pop().toLowerCase();
+    return extension;
+}
+
+function getFileIcon(fileType) {
+    const icons = {
+        'pdf': 'fa-file-pdf',
+        'docx': 'fa-file-word',
+        'doc': 'fa-file-word',
+        'txt': 'fa-file-alt'
+    };
+    return icons[fileType] || 'fa-file-alt';
+}
+
+// Animation functions
+function initializeAnimations() {
+    // Add floating animation to hero visual
+    const heroVisual = document.querySelector('.hero-visual');
+    if (heroVisual) {
+        setInterval(() => {
+            heroVisual.style.transform = 'translateY(' + Math.sin(Date.now() / 2000) * 10 + 'px)';
+        }, 50);
+    }
+    
+    // Animate detection points
+    const points = document.querySelectorAll('.point');
+    points.forEach((point, index) => {
+        setTimeout(() => {
+            point.style.animation = 'pulse 2s infinite';
+        }, index * 500);
+    });
+}
+
+// Counter animation for hero stats
+function animateCounters() {
+    const counters = document.querySelectorAll('[data-count]');
+    counters.forEach(counter => {
+        const target = parseInt(counter.getAttribute('data-count'));
+        const increment = target / 50;
+        let current = 0;
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if (current >= target) {
+                counter.textContent = target;
+                clearInterval(timer);
+            } else {
+                counter.textContent = Math.floor(current);
+            }
+        }, 30);
+    });
+}
+
+// Smooth scrolling for anchor links
+function initializeScrollEffects() {
+    document.querySelectorAll('.scroll-to').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Parallax effect for hero section
+    window.addEventListener('scroll', () => {
+        const scrolled = window.pageYOffset;
+        const heroSection = document.querySelector('.hero-section');
+        if (heroSection) {
+            heroSection.style.transform = `translateY(${scrolled * 0.5}px)`;
+        }
+    });
+}
+
+// Upload tips modal/tooltip
+function showUploadTips() {
+    const tips = [
+        "📄 Ensure your building survey report is in a supported format (PDF, DOCX, DOC, TXT)",
+        "📏 File size should not exceed 16MB for optimal processing",
+        "🏗️ Include detailed descriptions of structural elements for better AI analysis",
+        "📍 Mention specific locations and room numbers for accurate defect mapping",
+        "🔍 Clear, professional language helps our AI provide more accurate results",
+        "⚡ Processing typically takes 30-60 seconds depending on document size"
+    ];
+    
+    const tipsList = tips.map(tip => `<li class="mb-2">${tip}</li>`).join('');
+    
+    // Create modal content
+    const modalContent = `
+        <div class="modal fade" id="uploadTipsModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">
+                            <i class="fas fa-lightbulb me-2"></i>Upload Tips for Better Analysis
+                        </h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <ul class="list-unstyled">${tipsList}</ul>
+                        <div class="alert alert-info mt-3">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Pro Tip:</strong> Our AI works best with structured building survey reports that include clear defect descriptions and location details.
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                            <i class="fas fa-check me-2"></i>Got it!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    // Add modal to page if not exists
+    if (!document.getElementById('uploadTipsModal')) {
+        document.body.insertAdjacentHTML('beforeend', modalContent);
+    }
+    
+    // Show modal
+    const modal = new bootstrap.Modal(document.getElementById('uploadTipsModal'));
+    modal.show();
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', function(e) {
+    // Ctrl/Cmd + U to focus upload
+    if ((e.ctrlKey || e.metaKey) && e.key === 'u') {
+        e.preventDefault();
+        document.getElementById('upload-area').click();
+    }
+});
+</script>
+
+<style>
+/* Enhanced Hero Section Styles */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    position: relative;
+    overflow: hidden;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+}
+
+.hero-particles {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background-image: 
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,0.1) 2px, transparent 2px),
+        radial-gradient(circle at 80% 20%, rgba(255,255,255,0.1) 2px, transparent 2px),
+        radial-gradient(circle at 40% 40%, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 100px 100px, 150px 150px, 200px 200px;
+    animation: float 20s infinite linear;
+}
+
+@keyframes float {
+    0% { transform: translateY(0px) rotate(0deg); }
+    100% { transform: translateY(-20px) rotate(360deg); }
+}
+
+.hero-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.gradient-text {
+    background: linear-gradient(135deg, #ffffff 0%, #f8f9ff 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-highlight {
+    color: #ffeaa7;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.hero-stats {
+    display: flex;
+    gap: 2rem;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    text-align: center;
+    color: white;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    display: block;
+    line-height: 1;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    opacity: 0.8;
+    margin-top: 0.25rem;
+}
+
+.btn-hero-primary {
+    background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+    border: none;
+    color: #2d3436;
+    font-weight: 600;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.btn-hero-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(255, 234, 167, 0.4);
+    color: #2d3436;
+}
+
+.btn-hero-secondary {
+    background: transparent;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.btn-hero-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.btn-glow {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+}
+
+.btn-hero-primary:hover .btn-glow {
+    left: 100%;
+}
+
+/* Hero Visual Styles */
+.hero-visual {
+    position: relative;
+    padding: 2rem;
+}
+
+.building-illustration {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.animated-icon {
+    font-size: 12rem;
+    color: rgba(255, 255, 255, 0.4);
+    position: relative;
+    z-index: 2;
+}
+
+.scan-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(255, 234, 167, 0.3) 50%,
+        transparent 100%
+    );
+    animation: scan 3s infinite;
+}
+
+@keyframes scan {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+}
+
+.detection-points {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.point {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: #ffeaa7;
+    border-radius: 50%;
+    box-shadow: 0 0 20px #ffeaa7;
+}
+
+.point-1 { top: 20%; left: 30%; }
+.point-2 { top: 60%; right: 25%; }
+.point-3 { bottom: 30%; left: 40%; }
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.5); opacity: 0.7; }
+}
+
+/* Feature Cards Enhancement */
+.feature-card {
+    border: none;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.feature-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+.feature-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, #667eea, #764ba2);
+}
+
+.feature-icon {
+    width: 80px;
+    height: 80px;
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+    font-size: 2rem;
+    color: white;
+}
+
+.ai-icon {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+}
+
+.chart-icon {
+    background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+}
+
+.file-icon {
+    background: linear-gradient(135deg, #74b9ff, #0984e3);
+}
+
+.icon-glow {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: inherit;
+    border-radius: 22px;
+    filter: blur(8px);
+    opacity: 0.7;
+    z-index: -1;
+}
+
+.feature-badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(102, 126, 234, 0.1);
+    color: #667eea;
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    font-weight: 500;
+}
+
+/* Enhanced Upload Area */
+.upload-card {
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.upload-area.enhanced {
+    border: 3px dashed #dee2e6;
+    border-radius: 15px;
+    padding: 3rem 2rem;
+    text-align: center;
+    transition: all 0.3s ease;
+    position: relative;
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    cursor: pointer;
+}
+
+.upload-area.enhanced:hover {
+    border-color: #667eea;
+    background: linear-gradient(135deg, #f0f2ff 0%, #f8f9ff 100%);
+    transform: scale(1.02);
+}
+
+.upload-area.drag-over {
+    border-color: #667eea !important;
+    background: linear-gradient(135deg, #e8ecff 0%, #f0f2ff 100%) !important;
+    transform: scale(1.05) !important;
+}
+
+.upload-area.file-selected {
+    border-color: #198754 !important;
+    background: linear-gradient(135deg, #f0fff4 0%, #f8fff9 100%) !important;
+}
+
+.upload-visual {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.upload-icon {
+    font-size: 4rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+    transition: all 0.3s ease;
+}
+
+.upload-animation {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.pulse-ring, .pulse-ring-2 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100px;
+    height: 100px;
+    border: 2px solid #667eea;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    animation: pulse-ring 2s infinite;
+    opacity: 0;
+}
+
+.pulse-ring-2 {
+    animation-delay: 1s;
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 1;
+    }
+    100% {
+        transform: translate(-50%, -50%) scale(1.5);
+        opacity: 0;
+    }
+}
+
+.upload-specs {
+    margin-top: 1rem;
+}
+
+.file-preview {
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 10px;
+    padding: 1rem;
+    border: 1px solid #e9ecef;
+}
+
+.file-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.file-icon-preview {
+    font-size: 2rem;
+    color: #667eea;
+}
+
+.file-details {
+    flex: 1;
+}
+
+.file-name {
+    font-weight: 600;
+    color: #2c3e50;
+}
+
+.enhanced-btn {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.enhanced-btn:not(:disabled):hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.btn-ready {
+    background: linear-gradient(135deg, #00b894, #00a085) !important;
+    border-color: #00b894 !important;
+}
+
+/* Process Cards */
+.process-card {
+    border: none;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.process-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+}
+
+.process-number {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+}
+
+.number-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 50%;
+    filter: blur(10px);
+    opacity: 0.5;
+    z-index: 1;
+}
+
+.process-icon {
+    font-size: 3rem;
+    color: #667eea;
+    margin-bottom: 1rem;
+}
+
+.process-arrow {
+    position: absolute;
+    top: 50%;
+    right: -20px;
+    transform: translateY(-50%);
+    font-size: 1.5rem;
+    color: #667eea;
+    opacity: 0.6;
+}
+
+/* Report Cards Enhancement */
+.report-card {
+    transition: all 0.3s ease;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+.report-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 15px 25px rgba(0,0,0,0.15);
+}
+
+.bg-gradient-light {
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+}
+
+/* Mobile Responsiveness */
+@media (max-width: 768px) {
+    .hero-section {
+        min-height: 80vh;
+        padding: 2rem 0;
+    }
+    
+    .hero-title {
+        font-size: 2.5rem;
+    }
+    
+    .hero-stats {
+        gap: 1rem;
+        justify-content: center;
+    }
+    
+    .stat-number {
+        font-size: 2rem;
+    }
+    
+    .upload-area.enhanced {
+        padding: 2rem 1rem;
+    }
+    
+    .upload-icon {
+        font-size: 3rem;
+    }
+    
+    .process-arrow {
+        display: none !important;
+    }
+}
+
+/* Loading States */
+.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.fade-in {
+    animation: fadeIn 0.5s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+{% endblock %}

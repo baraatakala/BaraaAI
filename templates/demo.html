@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+
+{% block title %}Interactive Demo{% endblock %}
+
+{% block content %}
+<!-- Demo Hero Section -->
+<div class="container-fluid bg-gradient-success py-5 mb-5">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h1 class="display-4 text-white mb-4">
+                    <i class="fas fa-play-circle me-3"></i>
+                    Interactive Demo
+                </h1>
+                <p class="lead text-light mb-4">
+                    Experience our AI-powered building defect detection with real sample data
+                </p>
+                <div class="badge bg-warning text-dark fs-6 px-3 py-2">
+                    <i class="fas fa-bolt me-1"></i>Real-time Analysis
+                </div>
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <h4 class="text-primary mb-3">
+                        <i class="fas fa-rocket me-2"></i>Quick Demo Stats
+                    </h4>
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <h5 class="text-success mb-1">{{ demo_files|length }}</h5>
+                            <small class="text-muted">Sample Files</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-info mb-1">12+</h5>
+                            <small class="text-muted">Categories</small>
+                        </div>
+                        <div class="col-4">
+                            <h5 class="text-warning mb-1">95%</h5>
+                            <small class="text-muted">Accuracy</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Demo Files Section -->
+<div class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center mb-5" data-aos="fade-up">
+                <i class="fas fa-folder-open text-primary me-2"></i>
+                Sample Building Reports
+            </h2>
+            <p class="text-center text-muted mb-5" data-aos="fade-up" data-aos-delay="100">
+                Click on any sample below to see instant AI analysis results
+            </p>
+        </div>
+    </div>
+    <div class="row">
+        {% for file in demo_files %}
+        <div class="col-md-4 mb-4" data-aos="zoom-in" data-aos-delay="{{ loop.index * 100 }}">
+            <div class="card h-100 border-0 shadow-sm demo-card" 
+                 data-demo-type="{{ file.name.lower().split()[0] }}"
+                 onclick="runDemo('{{ file.name.lower().split()[0] }}')">
+                <div class="card-body">
+                    <div class="text-center mb-3">
+                        <div class="demo-icon-wrapper">
+                            <i class="fas fa-
+                                {% if 'commercial' in file.name.lower() %}building
+                                {% elif 'residential' in file.name.lower() %}home
+                                {% else %}industry{% endif %} 
+                                fa-3x text-primary mb-3"></i>
+                        </div>
+                    </div>
+                    <h5 class="card-title text-center">{{ file.name }}</h5>
+                    <p class="card-text text-muted">{{ file.description }}</p>
+                    
+                    <div class="row mt-3">
+                        <div class="col-6">
+                            <small class="text-muted">Expected Defects:</small>
+                            <div class="badge bg-danger">{{ file.expected_defects }}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Complexity:</small>
+                            <div class="badge bg-
+                                {% if file.complexity == 'High' %}warning
+                                {% elif file.complexity == 'Medium' %}info
+                                {% else %}success{% endif %}">
+                                {{ file.complexity }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <button class="btn btn-primary btn-sm">
+                            <i class="fas fa-play me-1"></i>Run Analysis
+                        </button>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="progress" style="height: 3px;">
+                        <div class="progress-bar bg-primary" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Results Section -->
+<div id="results-section" class="container mb-5" style="display: none;">
+    <div class="row">
+        <div class="col-12">
+            <h3 class="text-center mb-4" data-aos="fade-up">
+                <i class="fas fa-chart-bar text-success me-2"></i>
+                Analysis Results
+            </h3>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-search me-2"></i>
+                        Detected Defects
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="defects-list">
+                        <!-- Defects will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-analytics me-2"></i>
+                        Summary
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="analysis-summary">
+                        <!-- Summary will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Custom Upload Section -->
+<div class="bg-light py-5 mb-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="text-center mb-5" data-aos="fade-up">
+                    <i class="fas fa-upload text-primary me-2"></i>
+                    Try Your Own File
+                </h2>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-8" data-aos="zoom-in">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-5">
+                        <div class="upload-area border-2 border-dashed rounded p-4 text-center" 
+                             id="demo-upload-area"
+                             ondrop="handleDrop(event)" 
+                             ondragover="handleDragOver(event)"
+                             ondragleave="handleDragLeave(event)">
+                            <div class="upload-content">
+                                <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
+                                <h4 class="mb-3">Upload Your Building Report</h4>
+                                <p class="text-muted mb-3">
+                                    Drag & drop your file here or click to browse
+                                </p>
+                                <input type="file" id="demo-file-input" class="d-none" 
+                                       accept=".txt,.pdf,.docx" onchange="handleFileSelect(event)">
+                                <button class="btn btn-primary" onclick="document.getElementById('demo-file-input').click()">
+                                    <i class="fas fa-folder-open me-2"></i>Choose File
+                                </button>
+                                <div class="mt-3">
+                                    <small class="text-muted">
+                                        Supported formats: TXT, PDF, DOCX (Max: 16MB)
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center p-4">
+                <div class="spinner-border text-primary mb-3" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5>Analyzing Document...</h5>
+                <p class="text-muted mb-0">AI is processing your building report</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentDemo = null;
+
+function runDemo(demoType) {
+    currentDemo = demoType;
+    
+    // Show loading modal
+    const loadingModal = new bootstrap.Modal(document.getElementById('loadingModal'));
+    loadingModal.show();
+    
+    // Animate progress bar
+    const card = document.querySelector(`[data-demo-type="${demoType}"]`);
+    const progressBar = card.querySelector('.progress-bar');
+    
+    let progress = 0;
+    const progressInterval = setInterval(() => {
+        progress += Math.random() * 20;
+        if (progress > 100) progress = 100;
+        progressBar.style.width = progress + '%';
+        
+        if (progress >= 100) {
+            clearInterval(progressInterval);
+        }
+    }, 200);
+    
+    // Fetch demo results
+    fetch(`/api/demo/${demoType}`)
+        .then(response => response.json())
+        .then(data => {
+            loadingModal.hide();
+            displayResults(data);
+        })
+        .catch(error => {
+            loadingModal.hide();
+            console.error('Error:', error);
+            alert('Error running demo. Please try again.');
+        });
+}
+
+function displayResults(data) {
+    const resultsSection = document.getElementById('results-section');
+    const defectsList = document.getElementById('defects-list');
+    const analysisSummary = document.getElementById('analysis-summary');
+    
+    // Clear previous results
+    defectsList.innerHTML = '';
+    analysisSummary.innerHTML = '';
+    
+    // Display defects
+    if (data.results.defects && data.results.defects.length > 0) {
+        data.results.defects.forEach((defect, index) => {
+            const defectCard = document.createElement('div');
+            defectCard.className = 'border-start border-4 border-danger bg-light p-3 mb-3';
+            defectCard.innerHTML = `
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h6 class="text-danger mb-1">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            ${defect.category}
+                        </h6>
+                        <p class="mb-1">${defect.description}</p>
+                        <small class="text-muted">
+                            <i class="fas fa-map-marker-alt me-1"></i>
+                            ${defect.location || 'Location not specified'}
+                        </small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge bg-${getSeverityColor(defect.severity)}">${defect.severity}</span>
+                        <br>
+                        <small class="text-muted">${Math.round(defect.confidence)}% confidence</small>
+                    </div>
+                </div>
+            `;
+            defectsList.appendChild(defectCard);
+        });
+    } else {
+        defectsList.innerHTML = '<p class="text-muted text-center">No defects detected in this sample.</p>';
+    }
+    
+    // Display summary
+    analysisSummary.innerHTML = `
+        <div class="row text-center mb-3">
+            <div class="col-6">
+                <h4 class="text-primary">${data.results.total_defects}</h4>
+                <small class="text-muted">Defects Found</small>
+            </div>
+            <div class="col-6">
+                <h4 class="text-success">${data.results.expected_defects}</h4>
+                <small class="text-muted">Expected</small>
+            </div>
+        </div>
+        <div class="text-center mb-3">
+            <span class="badge bg-${data.results.accuracy === 'High' ? 'success' : 'warning'} fs-6">
+                ${data.results.accuracy} Accuracy
+            </span>
+        </div>
+        <hr>
+        <div class="text-center">
+            <h6 class="text-primary mb-2">Demo Type:</h6>
+            <p class="text-muted mb-0">${data.demo_type.charAt(0).toUpperCase() + data.demo_type.slice(1)} Building</p>
+        </div>
+    `;
+    
+    // Show results section
+    resultsSection.style.display = 'block';
+    resultsSection.scrollIntoView({ behavior: 'smooth' });
+}
+
+function getSeverityColor(severity) {
+    const colors = {
+        'Critical': 'danger',
+        'High': 'warning',
+        'Medium': 'info',
+        'Low': 'secondary'
+    };
+    return colors[severity] || 'secondary';
+}
+
+// File upload handling
+function handleDragOver(e) {
+    e.preventDefault();
+    e.currentTarget.classList.add('border-primary', 'bg-light');
+}
+
+function handleDragLeave(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('border-primary', 'bg-light');
+}
+
+function handleDrop(e) {
+    e.preventDefault();
+    e.currentTarget.classList.remove('border-primary', 'bg-light');
+    
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        processFile(files[0]);
+    }
+}
+
+function handleFileSelect(e) {
+    const files = e.target.files;
+    if (files.length > 0) {
+        processFile(files[0]);
+    }
+}
+
+function processFile(file) {
+    // Redirect to main upload page
+    window.location.href = '/';
+}
+
+// Card hover effects
+document.addEventListener('DOMContentLoaded', function() {
+    const demoCards = document.querySelectorAll('.demo-card');
+    
+    demoCards.forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-5px)';
+            this.style.transition = 'transform 0.3s ease';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+        });
+    });
+});
+</script>
+
+<style>
+.bg-gradient-success {
+    background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+.demo-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.demo-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15) !important;
+}
+
+.demo-icon-wrapper {
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+.upload-area {
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.upload-area:hover {
+    border-color: #007bff !important;
+    background-color: #f8f9fa !important;
+}
+
+.upload-area.border-primary {
+    border-color: #007bff !important;
+}
+
+.progress {
+    overflow: hidden;
+}
+
+.progress-bar {
+    transition: width 0.5s ease;
+}
+</style>
+{% endblock %}
