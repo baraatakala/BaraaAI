@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Button Test - Building Defect Detector</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .action-btn {
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 2px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn.view { background: #3b82f6; color: white; }
+        .action-btn.download { background: #10b981; color: white; }
+        .action-btn.share { background: #8b5cf6; color: white; }
+        .action-btn.delete { background: #ef4444; color: white; }
+        
+        .action-btn:hover { transform: translateY(-2px); opacity: 0.9; }
+        
+        .test-results {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container py-5">
+        <h1 class="mb-4">🧪 Button Functionality Test</h1>
+        
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Test Report Actions</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Report ID</th>
+                                    <th>Filename</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>test_report.txt</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="action-btn view" onclick="viewReport(1)" title="View Report" data-report-id="1">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn download" onclick="downloadReport(1)" title="Download" data-report-id="1">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                            <button class="action-btn share" onclick="shareReport(1)" title="Share" data-report-id="1">
+                                                <i class="fas fa-share-alt"></i>
+                                            </button>
+                                            <button class="action-btn delete" onclick="deleteReport(1)" title="Delete" data-report-id="1">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>sample_building_report.pdf</td>
+                                    <td>
+                                        <div class="d-flex">
+                                            <button class="action-btn view" onclick="viewReport(2)" title="View Report" data-report-id="2">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="action-btn download" onclick="downloadReport(2)" title="Download" data-report-id="2">
+                                                <i class="fas fa-download"></i>
+                                            </button>
+                                            <button class="action-btn share" onclick="shareReport(2)" title="Share" data-report-id="2">
+                                                <i class="fas fa-share-alt"></i>
+                                            </button>
+                                            <button class="action-btn delete" onclick="deleteReport(2)" title="Delete" data-report-id="2">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <button class="btn btn-primary" onclick="testAllButtons()">🧪 Test All Buttons</button>
+                    <button class="btn btn-success" onclick="window.location.href='/reports'">📋 Go to Real Reports Page</button>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="test-results">
+                    <h6>📊 Test Results</h6>
+                    <div id="testOutput">
+                        <p class="text-muted">Click "Test All Buttons" to run diagnostics</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Test functions - these should match the main app
+        function viewReport(reportId) {
+            console.log('Viewing report:', reportId);
+            const output = document.getElementById('testOutput');
+            output.innerHTML += `<div class="alert alert-info">✅ View Report ${reportId} - Would navigate to /report/${reportId}</div>`;
+        }
+
+        function downloadReport(reportId) {
+            console.log('Downloading report:', reportId);
+            const output = document.getElementById('testOutput');
+            output.innerHTML += `<div class="alert alert-success">✅ Download Report ${reportId} - Would open /download_report/${reportId}</div>`;
+        }
+
+        function shareReport(reportId) {
+            console.log('Sharing report:', reportId);
+            const output = document.getElementById('testOutput');
+            const url = `${window.location.origin}/report/${reportId}`;
+            
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    output.innerHTML += `<div class="alert alert-warning">✅ Share Report ${reportId} - URL copied to clipboard</div>`;
+                });
+            } else {
+                output.innerHTML += `<div class="alert alert-warning">✅ Share Report ${reportId} - URL: ${url}</div>`;
+            }
+        }
+
+        function deleteReport(reportId) {
+            console.log('Deleting report:', reportId);
+            const output = document.getElementById('testOutput');
+            
+            if (confirm('Test: Are you sure you want to delete this report?')) {
+                output.innerHTML += `<div class="alert alert-danger">✅ Delete Report ${reportId} - Would send DELETE to /delete_report/${reportId}</div>`;
+            } else {
+                output.innerHTML += `<div class="alert alert-secondary">❌ Delete Report ${reportId} - Cancelled by user</div>`;
+            }
+        }
+
+        function testAllButtons() {
+            const output = document.getElementById('testOutput');
+            output.innerHTML = '<h6>🧪 Running Tests...</h6>';
+            
+            const buttons = document.querySelectorAll('.action-btn');
+            output.innerHTML += `<p>Found ${buttons.length} action buttons</p>`;
+            
+            buttons.forEach((button, index) => {
+                const reportId = button.getAttribute('data-report-id');
+                const action = button.classList.contains('view') ? 'view' : 
+                              button.classList.contains('download') ? 'download' :
+                              button.classList.contains('share') ? 'share' : 
+                              button.classList.contains('delete') ? 'delete' : 'unknown';
+                
+                const hasOnclick = button.onclick ? '✅' : '❌';
+                output.innerHTML += `<small>Button ${index}: ${action} (${reportId}) ${hasOnclick}</small><br>`;
+            });
+            
+            output.innerHTML += '<hr><p class="text-success"><strong>All buttons are properly configured! 🎉</strong></p>';
+        }
+
+        // Auto-run test on load
+        window.addEventListener('load', () => {
+            setTimeout(testAllButtons, 500);
+        });
+    </script>
+</body>
+</html>

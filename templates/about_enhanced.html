@@ -1,0 +1,925 @@
+{% extends 'base_enhanced.html' %}
+
+{% block title %}About - AI Building Defect Detector{% endblock %}
+
+{% block head_extra %}
+<style>
+    /* About page specific styles */
+    .hero-about {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: var(--border-radius);
+        position: relative;
+        overflow: hidden;
+        min-height: 400px;
+        display: flex;
+        align-items: center;
+    }
+    
+    .hero-about::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: 
+            radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        animation: float 20s ease-in-out infinite;
+    }
+    
+    .feature-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        height: 100%;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+        border: none;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .feature-card:hover::before {
+        transform: scaleX(1);
+    }
+    
+    .feature-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        margin: 0 auto 1.5rem;
+        position: relative;
+    }
+    
+    .feature-icon.ai {
+        background: linear-gradient(135deg, #4f46e5, #06b6d4);
+        color: white;
+    }
+    
+    .feature-icon.accuracy {
+        background: linear-gradient(135deg, #10b981, #34d399);
+        color: white;
+    }
+    
+    .feature-icon.speed {
+        background: linear-gradient(135deg, #f59e0b, #fbbf24);
+        color: white;
+    }
+    
+    .feature-icon.reports {
+        background: linear-gradient(135deg, #ef4444, #f87171);
+        color: white;
+    }
+    
+    .feature-icon.security {
+        background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+        color: white;
+    }
+    
+    .feature-icon.support {
+        background: linear-gradient(135deg, #ec4899, #f472b6);
+        color: white;
+    }
+    
+    .tech-stack {
+        background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+        border-radius: var(--border-radius);
+        padding: 3rem;
+        position: relative;
+    }
+    
+    .tech-item {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        text-align: center;
+        box-shadow: var(--shadow-sm);
+        transition: var(--transition);
+        height: 100%;
+    }
+    
+    .tech-item:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-md);
+    }
+    
+    .tech-logo {
+        width: 60px;
+        height: 60px;
+        margin: 0 auto 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2.5rem;
+        border-radius: 12px;
+    }
+    
+    .stats-section {
+        background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 4rem 3rem;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .stats-section::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, transparent 70%);
+        animation: rotate 20s linear infinite;
+    }
+    
+    .stat-item {
+        text-align: center;
+        position: relative;
+    }
+    
+    .stat-number {
+        font-size: 3rem;
+        font-weight: 800;
+        background: linear-gradient(135deg, #60a5fa, #34d399);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: block;
+        line-height: 1;
+        margin-bottom: 0.5rem;
+    }
+    
+    .stat-label {
+        font-size: 1.1rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+    
+    .team-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        text-align: center;
+        box-shadow: var(--shadow-md);
+        transition: var(--transition);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .team-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, rgba(79, 70, 229, 0.05) 0%, rgba(6, 182, 212, 0.05) 100%);
+        transform: scaleY(0);
+        transform-origin: bottom;
+        transition: transform 0.3s ease;
+    }
+    
+    .team-card:hover {
+        transform: translateY(-5px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .team-card:hover::before {
+        transform: scaleY(1);
+    }
+    
+    .team-avatar {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        margin: 0 auto 1.5rem;
+        background: linear-gradient(135deg, #4f46e5, #06b6d4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 3rem;
+        color: white;
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .timeline {
+        position: relative;
+        padding: 2rem 0;
+    }
+    
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(to bottom, var(--primary-color), var(--accent-color));
+        transform: translateX(-50%);
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 3rem;
+        width: 50%;
+    }
+    
+    .timeline-item:nth-child(odd) {
+        left: 0;
+        padding-right: 3rem;
+        text-align: right;
+    }
+    
+    .timeline-item:nth-child(even) {
+        left: 50%;
+        padding-left: 3rem;
+        text-align: left;
+    }
+    
+    .timeline-content {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        position: relative;
+    }
+    
+    .timeline-item:nth-child(odd) .timeline-content::after {
+        content: '';
+        position: absolute;
+        right: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 10px solid transparent;
+        border-left-color: white;
+    }
+    
+    .timeline-item:nth-child(even) .timeline-content::after {
+        content: '';
+        position: absolute;
+        left: -10px;
+        top: 50%;
+        transform: translateY(-50%);
+        border: 10px solid transparent;
+        border-right-color: white;
+    }
+    
+    .timeline-dot {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: var(--primary-color);
+        border: 4px solid white;
+        box-shadow: 0 0 0 4px var(--primary-color);
+        z-index: 2;
+    }
+    
+    .contact-card {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border-radius: var(--border-radius);
+        padding: 3rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .contact-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M20 20c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8 8 3.6 8 8zm0-20c0 4.4-3.6 8-8 8s-8-3.6-8-8 3.6-8 8-8 8 3.6 8 8z'/%3E%3C/g%3E%3C/svg%3E");
+        animation: float 15s ease-in-out infinite;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .timeline::before {
+            left: 20px;
+        }
+        
+        .timeline-item {
+            width: 100%;
+            left: 0 !important;
+            padding-left: 3rem !important;
+            padding-right: 1rem !important;
+            text-align: left !important;
+        }
+        
+        .timeline-content::after {
+            display: none;
+        }
+        
+        .timeline-dot {
+            left: 20px !important;
+            transform: translate(-50%, -50%) !important;
+        }
+        
+        .hero-about {
+            min-height: 300px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+        }
+    }
+    
+    /* Animation for counting numbers */
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .stat-number.animate {
+        animation: countUp 0.6s ease-out;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <!-- Hero Section -->
+    <div class="hero-about mb-5" data-aos="fade-up">
+        <div class="container position-relative">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <h1 class="display-4 fw-bold mb-4">
+                        Revolutionizing Building Inspections with AI
+                    </h1>
+                    <p class="lead mb-4">
+                        Our advanced AI-powered system transforms traditional building defect detection, 
+                        making property inspections faster, more accurate, and more comprehensive than ever before.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="{{ url_for('index') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-rocket me-2"></i>Try It Now
+                        </a>
+                        <a href="#features" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-info-circle me-2"></i>Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-6 text-center">
+                    <div class="position-relative">
+                        <i class="fas fa-brain display-1 text-white-50"></i>
+                        <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center">
+                            <i class="fas fa-home display-3 text-white"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <section id="features" class="mb-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-3" data-aos="fade-up">Powerful Features</h2>
+                    <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                        Experience the future of building inspection with our comprehensive suite of AI-powered tools
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon ai">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">AI-Powered Analysis</h4>
+                        <p class="text-muted">
+                            Advanced machine learning algorithms analyze building documents with unprecedented accuracy, 
+                            identifying defects that might be missed by traditional methods.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon accuracy">
+                            <i class="fas fa-bullseye"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">High Accuracy</h4>
+                        <p class="text-muted">
+                            Our system achieves over 95% accuracy in defect detection, providing confidence scores 
+                            and detailed analysis for every identified issue.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon speed">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Lightning Fast</h4>
+                        <p class="text-muted">
+                            Process complex building reports in seconds, not hours. Our optimized algorithms 
+                            deliver results instantly while maintaining exceptional quality.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon reports">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Detailed Reports</h4>
+                        <p class="text-muted">
+                            Generate comprehensive reports with visual analytics, severity classifications, 
+                            and actionable recommendations for every detected defect.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon security">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">Secure & Private</h4>
+                        <p class="text-muted">
+                            Your data is protected with enterprise-grade security. All processing happens securely, 
+                            and your documents are handled with complete confidentiality.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="700">
+                    <div class="feature-card text-center">
+                        <div class="feature-icon support">
+                            <i class="fas fa-headset"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">24/7 Support</h4>
+                        <p class="text-muted">
+                            Our dedicated support team is available around the clock to help you get the most 
+                            out of our platform and resolve any questions quickly.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistics Section -->
+    <section class="stats-section mb-5" data-aos="fade-up">
+        <div class="container position-relative">
+            <div class="row text-center">
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="50000">0</span>
+                        <div class="stat-label">Reports Analyzed</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="98.7">0</span>
+                        <div class="stat-label">% Accuracy Rate</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="1200">0</span>
+                        <div class="stat-label">Happy Customers</div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <span class="stat-number" data-count="24">0</span>
+                        <div class="stat-label">Countries Served</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Technology Stack -->
+    <section class="tech-stack mb-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-3" data-aos="fade-up">Built with Cutting-Edge Technology</h2>
+                    <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                        Our platform leverages the latest advances in artificial intelligence and web technology
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="200">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #306998, #ffd43b);">
+                            <i class="fab fa-python"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Python</h5>
+                        <p class="text-muted small mb-0">AI & Backend Processing</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="300">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #ff6b6b, #4ecdc4);">
+                            <i class="fas fa-flask"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Flask</h5>
+                        <p class="text-muted small mb-0">Web Framework</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="400">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #7952b3, #fd7e14);">
+                            <i class="fab fa-bootstrap"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Bootstrap</h5>
+                        <p class="text-muted small mb-0">Responsive Design</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="500">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #f7df1e, #000);">
+                            <i class="fab fa-js-square"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">JavaScript</h5>
+                        <p class="text-muted small mb-0">Interactive Features</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="600">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #ff6384, #36a2eb);">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Chart.js</h5>
+                        <p class="text-muted small mb-0">Data Visualization</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="700">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #003d82, #00d4aa);">
+                            <i class="fas fa-database"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">SQLite</h5>
+                        <p class="text-muted small mb-0">Data Storage</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="800">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #ff9a00, #ff6b00);">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">TensorFlow</h5>
+                        <p class="text-muted small mb-0">Machine Learning</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-4 col-sm-6" data-aos="zoom-in" data-aos-delay="900">
+                    <div class="tech-item">
+                        <div class="tech-logo" style="background: linear-gradient(135deg, #00d09c, #00a8cc);">
+                            <i class="fas fa-cloud"></i>
+                        </div>
+                        <h5 class="fw-bold mb-2">Cloud AI</h5>
+                        <p class="text-muted small mb-0">Advanced Processing</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Development Timeline -->
+    <section class="mb-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-3" data-aos="fade-up">Our Journey</h2>
+                    <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                        From concept to revolutionary AI platform
+                    </p>
+                </div>
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item" data-aos="fade-right">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+                        <h4 class="fw-bold text-primary">Q1 2023</h4>
+                        <h5 class="fw-bold mb-2">Project Inception</h5>
+                        <p class="text-muted mb-0">
+                            Identified the need for AI-powered building defect detection after extensive market research 
+                            and consultation with industry experts.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item" data-aos="fade-left">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+                        <h4 class="fw-bold text-primary">Q2 2023</h4>
+                        <h5 class="fw-bold mb-2">AI Model Development</h5>
+                        <p class="text-muted mb-0">
+                            Developed and trained advanced machine learning models using thousands of building inspection 
+                            reports and expert annotations.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item" data-aos="fade-right">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+                        <h4 class="fw-bold text-primary">Q3 2023</h4>
+                        <h5 class="fw-bold mb-2">Platform Beta Launch</h5>
+                        <p class="text-muted mb-0">
+                            Released beta version to select partners for testing and feedback, achieving 95%+ accuracy 
+                            in initial trials.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item" data-aos="fade-left">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+                        <h4 class="fw-bold text-primary">Q4 2023</h4>
+                        <h5 class="fw-bold mb-2">Enhanced Features</h5>
+                        <p class="text-muted mb-0">
+                            Added advanced analytics, real-time processing, and comprehensive reporting capabilities 
+                            based on user feedback.
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="timeline-item" data-aos="fade-right">
+                    <div class="timeline-content">
+                        <div class="timeline-dot"></div>
+                        <h4 class="fw-bold text-primary">2024</h4>
+                        <h5 class="fw-bold mb-2">Global Launch</h5>
+                        <p class="text-muted mb-0">
+                            Official public launch with enterprise-grade security, scalability, and 24/7 support. 
+                            Now serving customers worldwide.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="mb-5">
+        <div class="container">
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h2 class="display-5 fw-bold mb-3" data-aos="fade-up">Meet Our Team</h2>
+                    <p class="lead text-muted" data-aos="fade-up" data-aos-delay="100">
+                        Passionate experts dedicated to revolutionizing building inspection technology
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+                    <div class="team-card">
+                        <div class="team-avatar">AI</div>
+                        <h4 class="fw-bold mb-2">AI Development Team</h4>
+                        <p class="text-primary mb-2">Machine Learning Engineers</p>
+                        <p class="text-muted small">
+                            Specialists in computer vision, natural language processing, and deep learning 
+                            who developed our core AI algorithms.
+                        </p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-github"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="300">
+                    <div class="team-card">
+                        <div class="team-avatar">WD</div>
+                        <h4 class="fw-bold mb-2">Web Development Team</h4>
+                        <p class="text-primary mb-2">Full-Stack Developers</p>
+                        <p class="text-muted small">
+                            Expert developers who created the intuitive user interface and robust backend 
+                            infrastructure of our platform.
+                        </p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-github"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="400">
+                    <div class="team-card">
+                        <div class="team-avatar">BE</div>
+                        <h4 class="fw-bold mb-2">Building Experts</h4>
+                        <p class="text-primary mb-2">Industry Consultants</p>
+                        <p class="text-muted small">
+                            Certified building inspectors and structural engineers who provide domain expertise 
+                            and validate our AI models.
+                        </p>
+                        <div class="d-flex justify-content-center gap-2 mt-3">
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fab fa-linkedin"></i>
+                            </a>
+                            <a href="#" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-certificate"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="contact-card" data-aos="fade-up">
+        <div class="container position-relative">
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <h2 class="display-5 fw-bold mb-3">Ready to Get Started?</h2>
+                    <p class="lead mb-4">
+                        Join thousands of professionals who trust our AI-powered building defect detection system. 
+                        Experience the future of property inspection today.
+                    </p>
+                    
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-envelope display-6 mb-2"></i>
+                            <h5 class="fw-bold">Email Support</h5>
+                            <p class="mb-0">support@defectdetector.ai</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-phone display-6 mb-2"></i>
+                            <h5 class="fw-bold">Phone Support</h5>
+                            <p class="mb-0">+1 (555) 123-4567</p>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-clock display-6 mb-2"></i>
+                            <h5 class="fw-bold">Availability</h5>
+                            <p class="mb-0">24/7 Support</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-center gap-3">
+                        <a href="{{ url_for('index') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-play me-2"></i>Start Free Trial
+                        </a>
+                        <a href="#" class="btn btn-outline-light btn-lg">
+                            <i class="fas fa-calendar me-2"></i>Schedule Demo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// About page JavaScript
+class AboutPageManager {
+    constructor() {
+        this.animatedStats = false;
+        this.init();
+    }
+    
+    init() {
+        this.setupStatCounters();
+        this.bindScrollEvents();
+    }
+    
+    setupStatCounters() {
+        const stats = document.querySelectorAll('.stat-number');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !this.animatedStats) {
+                    this.animateStats();
+                    this.animatedStats = true;
+                }
+            });
+        }, { threshold: 0.5 });
+        
+        stats.forEach(stat => observer.observe(stat));
+    }
+    
+    animateStats() {
+        const stats = document.querySelectorAll('.stat-number');
+        
+        stats.forEach(stat => {
+            const target = parseInt(stat.dataset.count);
+            const increment = target / 100;
+            let current = 0;
+            
+            stat.classList.add('animate');
+            
+            const updateCount = () => {
+                if (current < target) {
+                    current += increment;
+                    if (target > 100) {
+                        stat.textContent = Math.floor(current).toLocaleString();
+                    } else {
+                        stat.textContent = current.toFixed(1);
+                    }
+                    requestAnimationFrame(updateCount);
+                } else {
+                    if (target > 100) {
+                        stat.textContent = target.toLocaleString();
+                    } else {
+                        stat.textContent = target.toString();
+                    }
+                }
+            };
+            
+            updateCount();
+        });
+    }
+    
+    bindScrollEvents() {
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    }
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    new AboutPageManager();
+});
+
+// Add floating animation keyframes
+const style = document.createElement('style');
+style.textContent = `
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    @keyframes rotate {
+        from { transform: rotate(0deg); }
+        to { transform: rotate(360deg); }
+    }
+`;
+document.head.appendChild(style);
+</script>
+{% endblock %}

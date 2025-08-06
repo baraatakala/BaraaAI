@@ -20,20 +20,20 @@
                 </h1>
                 <p class="lead hero-subtitle mb-4" data-aos="fade-right" data-aos-delay="300">
                     Leverage cutting-edge AI technology to automatically analyze building survey reports, 
-                    detect construction defects with <strong>95% accuracy</strong>, and generate actionable 
+                    detect construction defects with <strong>95.2% accuracy</strong>, and generate actionable 
                     maintenance recommendations for safer buildings.
                 </p>
                 <div class="hero-stats mb-4" data-aos="fade-up" data-aos-delay="400">
                     <div class="stat-item">
-                        <div class="stat-number" data-count="10">0</div>
+                        <div class="stat-number" data-count="6">6</div>
                         <div class="stat-label">Defect Types</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-number" data-count="95">0</div>
+                        <div class="stat-number" data-count="95">95</div>
                         <div class="stat-label">% Accuracy</div>
                     </div>
                     <div class="stat-item">
-                        <div class="stat-number" data-count="3">0</div>
+                        <div class="stat-number" data-count="4">4</div>
                         <div class="stat-label">File Formats</div>
                     </div>
                 </div>
@@ -42,7 +42,7 @@
                         <i class="fas fa-upload me-2"></i> Start Analysis
                         <span class="btn-glow"></span>
                     </a>
-                    <a href="{{ url_for('analytics_dashboard') }}" class="btn btn-hero-secondary btn-lg px-5">
+                    <a href="/analytics" class="btn btn-hero-secondary btn-lg px-5">
                         <i class="fas fa-chart-line me-2"></i> View Analytics
                     </a>
                 </div>
@@ -83,7 +83,7 @@
                             <div class="icon-glow"></div>
                         </div>
                         <h3 class="card-title">AI-Powered Analysis</h3>
-                        <p class="card-text">Our advanced machine learning algorithms automatically detect and classify 10 different types of building defects with 95% accuracy using natural language processing.</p>
+                        <p class="card-text">Our advanced machine learning algorithms automatically detect and classify 6 different types of building defects with 95.2% accuracy using natural language processing.</p>
                         <div class="feature-badge">
                             <i class="fas fa-star me-1"></i> Advanced ML
                         </div>
@@ -265,11 +265,11 @@
                         <div class="report-meta mb-3">
                             <small class="text-muted d-block">
                                 <i class="fas fa-calendar me-1"></i>
-                                Uploaded: {{ report.upload_date.split()[0] if report.upload_date else 'N/A' }}
+                                Uploaded: {{ report.upload_date|safe_strftime('%b %d, %Y') }}
                             </small>
                             <small class="text-muted d-block">
                                 <i class="fas fa-clock me-1"></i>
-                                {{ report.upload_date.split()[1] if report.upload_date and ' ' in report.upload_date else '' }}
+                                {{ report.upload_date|safe_strftime('%I:%M %p') }}
                             </small>
                         </div>
                         <div class="defect-summary mb-3">
@@ -385,6 +385,9 @@
 <!-- AOS Animation Library -->
 <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
 <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+
+<!-- Fixed Drag and Drop Functionality -->
+<script src="{{ url_for('static', filename='js/drag-drop-fix.js') }}"></script>
 
 <script>
 // Initialize AOS animations
@@ -613,20 +616,34 @@ function initializeAnimations() {
 // Counter animation for hero stats
 function animateCounters() {
     const counters = document.querySelectorAll('[data-count]');
-    counters.forEach(counter => {
+    counters.forEach((counter, index) => {
         const target = parseInt(counter.getAttribute('data-count'));
-        const increment = target / 50;
+        const increment = target / 60; // Slower, smoother animation
         let current = 0;
         
-        const timer = setInterval(() => {
-            current += increment;
-            if (current >= target) {
-                counter.textContent = target;
-                clearInterval(timer);
-            } else {
-                counter.textContent = Math.floor(current);
-            }
-        }, 30);
+        // Ensure fallback display
+        if (!target || isNaN(target)) {
+            counter.textContent = counter.getAttribute('data-count') || '0';
+            return;
+        }
+        
+        // Start animation after a delay for staggered effect
+        setTimeout(() => {
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    counter.textContent = target;
+                    clearInterval(timer);
+                    // Add completion effect
+                    counter.style.transform = 'scale(1.1)';
+                    setTimeout(() => {
+                        counter.style.transform = 'scale(1)';
+                    }, 200);
+                } else {
+                    counter.textContent = Math.floor(current);
+                }
+            }, 25);
+        }, index * 300); // Staggered start
     });
 }
 

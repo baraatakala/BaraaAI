@@ -1,0 +1,475 @@
+{% extends "base_enhanced.html" %}
+
+{% block title %}Reports - AI Building Defect Detector{% endblock %}
+
+{% block extra_css %}
+<style>
+    .reports-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 2rem 0;
+        margin-bottom: 2rem;
+        border-radius: 0 0 20px 20px;
+    }
+    
+    .filter-chip {
+        display: inline-block;
+        padding: 8px 16px;
+        margin: 4px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .filter-chip.active {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+    }
+    
+    .filter-chip.inactive {
+        background: #f8f9fa;
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+    }
+    
+    .filter-chip:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .action-btn {
+        width: 32px;
+        height: 32px;
+        border: none;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.875rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        margin: 0 2px;
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-2px) scale(1.05);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .action-btn.view {
+        background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        color: white;
+    }
+    
+    .action-btn.download {
+        background: linear-gradient(135deg, #10b981, #059669);
+        color: white;
+    }
+    
+    .action-btn.share {
+        background: linear-gradient(135deg, #8b5cf6, #7c3aed);
+        color: white;
+    }
+    
+    .action-btn.delete {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+        color: white;
+    }
+    
+    .toast-notification {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 12px 20px;
+        border-radius: 8px;
+        color: white;
+        font-weight: 500;
+        z-index: 10000;
+        max-width: 300px;
+        word-wrap: break-word;
+    }
+    
+    .toast-success { background-color: #10b981; }
+    .toast-error { background-color: #ef4444; }
+    .toast-warning { background-color: #f59e0b; }
+    .toast-info { background-color: #3b82f6; }
+    
+    .defects-badge {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: white;
+    }
+    
+    .defects-low { background-color: #10b981; }
+    .defects-medium { background-color: #f59e0b; }
+    .defects-high { background-color: #ef4444; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="reports-header">
+    <div class="container">
+        <h1 class="mb-2">All Reports</h1>
+        <p class="mb-0">Manage and analyze your building inspection reports</p>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Filter Section -->
+    <div class="mb-4">
+        <div class="d-flex flex-wrap align-items-center justify-content-between">
+            <div class="filter-chips mb-2">
+                <span class="filter-chip active" data-filter="all" onclick="filterReports('all')">
+                    📋 All Reports
+                </span>
+                <span class="filter-chip inactive" data-filter="recent" onclick="filterReports('recent')">
+                    🕐 Recent (7 days)
+                </span>
+                <span class="filter-chip inactive" data-filter="high-defects" onclick="filterReports('high-defects')">
+                    ⚠️ High Defects (5+)
+                </span>
+                <span class="filter-chip inactive" data-filter="pdf" onclick="filterReports('pdf')">
+                    📄 PDF Files
+                </span>
+                <span class="filter-chip inactive" data-filter="docx" onclick="filterReports('docx')">
+                    📝 Word Files
+                </span>
+            </div>
+            
+            <div class="action-buttons mb-2">
+                <button class="btn btn-primary me-2" onclick="exportAllReports()">
+                    📥 Export
+                </button>
+                <button class="btn btn-success me-2" onclick="bulkActions()">
+                    📦 Bulk
+                </button>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    🔄 Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reports Table -->
+    <div class="table-responsive">
+        <table class="table table-hover" id="reportsTable">
+            <thead class="table-dark">
+                <tr>
+                    <th>
+                        <input type="checkbox" id="selectAll" onchange="toggleSelectAll()">
+                    </th>
+                    <th>Report</th>
+                    <th>Upload Date</th>
+                    <th>File Size</th>
+                    <th>Defects Found</th>
+                    <th>Status</th>
+                    <th>Processing Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for report in reports %}
+                <tr data-report-id="{{ report.id }}">
+                    <td>
+                        <input type="checkbox" class="report-checkbox" value="{{ report.id }}">
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <div class="file-icon me-2">
+                                {% if report.filename.endswith('.pdf') %}
+                                    📄
+                                {% elif report.filename.endswith('.docx') %}
+                                    📝
+                                {% else %}
+                                    📄
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="fw-semibold">{{ report.filename }}</div>
+                                <small class="text-muted">
+                                    {% if report.filename.endswith('.pdf') %}
+                                        PDF
+                                    {% elif report.filename.endswith('.docx') %}
+                                        DOCX
+                                    {% else %}
+                                        Unknown
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div>{{ report.upload_date.strftime('%b %d, %Y') }}</div>
+                        <small class="text-muted">{{ report.upload_date.strftime('%I:%M %p') }}</small>
+                    </td>
+                    <td>{{ report.file_size }}</td>
+                    <td>
+                        {% set defect_count = report.total_defects if report.total_defects is not none else 0 %}
+                        <span class="defects-badge 
+                            {% if defect_count <= 3 %}defects-low
+                            {% elif defect_count <= 8 %}defects-medium
+                            {% else %}defects-high
+                            {% endif %}">
+                            {{ defect_count }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge bg-success">✅ Completed</span>
+                    </td>
+                    <td>
+                        {% if report.processing_time %}
+                            {{ report.processing_time_display }}
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <button class="action-btn view" onclick="viewReport({{ report.id }})" title="View Report">
+                                👁️
+                            </button>
+                            <button class="action-btn download" onclick="downloadReport({{ report.id }})" title="Download">
+                                📥
+                            </button>
+                            <button class="action-btn share" onclick="shareReport({{ report.id }})" title="Share">
+                                📤
+                            </button>
+                            <button class="action-btn delete" onclick="deleteReport({{ report.id }})" title="Delete">
+                                🗑️
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Simple toast notification function
+function showToast(message, type = 'info', duration = 3000) {
+    // Remove existing toasts
+    const existingToasts = document.querySelectorAll('.toast-notification');
+    existingToasts.forEach(toast => toast.remove());
+    
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.className = `toast-notification toast-${type}`;
+    toast.textContent = message;
+    
+    // Add to page
+    document.body.appendChild(toast);
+    
+    // Remove after duration
+    setTimeout(() => toast.remove(), duration);
+}
+
+// Filter reports function
+function filterReports(filter) {
+    console.log('Filtering reports by:', filter);
+    
+    const table = document.querySelector('#reportsTable');
+    if (!table) {
+        console.error('Reports table not found');
+        return;
+    }
+    
+    const rows = table.querySelectorAll('tbody tr');
+    let visibleCount = 0;
+    
+    rows.forEach(row => {
+        let show = true;
+        
+        switch (filter) {
+            case 'all':
+                show = true;
+                break;
+                
+            case 'recent':
+                // Show reports from last 7 days
+                const uploadCell = row.cells[2]; // Upload Date column
+                if (uploadCell) {
+                    const dateText = uploadCell.textContent.trim();
+                    const uploadDate = new Date(dateText);
+                    const sevenDaysAgo = new Date();
+                    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+                    show = uploadDate >= sevenDaysAgo;
+                }
+                break;
+                
+            case 'high-defects':
+                // Show reports with more than 5 defects
+                const defectsCell = row.cells[4]; // Defects Found column
+                if (defectsCell) {
+                    const defectsBadge = defectsCell.querySelector('.defects-badge');
+                    if (defectsBadge) {
+                        const defectsCount = parseInt(defectsBadge.textContent) || 0;
+                        show = defectsCount > 5;
+                    }
+                }
+                break;
+                
+            case 'pdf':
+                // Show only PDF files
+                const reportCell = row.cells[1];
+                if (reportCell) {
+                    const fileType = reportCell.textContent.toLowerCase();
+                    show = fileType.includes('pdf');
+                }
+                break;
+                
+            case 'docx':
+                // Show only DOCX files
+                const reportCell2 = row.cells[1];
+                if (reportCell2) {
+                    const fileType = reportCell2.textContent.toLowerCase();
+                    show = fileType.includes('docx');
+                }
+                break;
+        }
+        
+        // Show/hide row
+        row.style.display = show ? '' : 'none';
+        if (show) visibleCount++;
+    });
+    
+    // Update filter chip states
+    document.querySelectorAll('.filter-chip').forEach(chip => {
+        const chipFilter = chip.getAttribute('data-filter');
+        if (chipFilter === filter) {
+            chip.classList.remove('inactive');
+            chip.classList.add('active');
+        } else {
+            chip.classList.remove('active');
+            chip.classList.add('inactive');
+        }
+    });
+    
+    // Show feedback
+    showToast(`Showing ${visibleCount} reports (${filter})`, 'success', 2000);
+}
+
+// Action functions
+function viewReport(reportId) {
+    console.log('Viewing report:', reportId);
+    if (!reportId) {
+        showToast('Invalid report ID', 'error');
+        return;
+    }
+    window.location.href = `/report/${reportId}`;
+}
+
+function downloadReport(reportId) {
+    console.log('Downloading report:', reportId);
+    if (!reportId) {
+        showToast('Invalid report ID', 'error');
+        return;
+    }
+    
+    const link = document.createElement('a');
+    link.href = `/download_report/${reportId}`;
+    link.download = `report_${reportId}.json`;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Download started...', 'success');
+}
+
+function shareReport(reportId) {
+    console.log('Sharing report:', reportId);
+    if (!reportId) {
+        showToast('Invalid report ID', 'error');
+        return;
+    }
+    
+    const url = `${window.location.origin}/report/${reportId}`;
+    
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+            showToast('Report URL copied to clipboard!', 'success');
+        }).catch(() => {
+            showToast(`Share URL: ${url}`, 'info', 8000);
+        });
+    } else {
+        showToast(`Share URL: ${url}`, 'info', 8000);
+    }
+}
+
+function deleteReport(reportId) {
+    console.log('Deleting report:', reportId);
+    if (!reportId) {
+        showToast('Invalid report ID', 'error');
+        return;
+    }
+    
+    if (!confirm('Are you sure you want to delete this report? This action cannot be undone.')) {
+        return;
+    }
+    
+    fetch(`/delete_report/${reportId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showToast('Report deleted successfully', 'success');
+            setTimeout(() => location.reload(), 1000);
+        } else {
+            showToast('Error deleting report', 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Delete error:', error);
+        showToast('Error deleting report', 'error');
+    });
+}
+
+function exportAllReports() {
+    console.log('Exporting all reports');
+    const link = document.createElement('a');
+    link.href = '/export_all_reports';
+    link.download = `all_reports_${new Date().toISOString().split('T')[0]}.csv`;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    showToast('Export download started', 'success');
+}
+
+function bulkActions() {
+    console.log('Opening bulk actions');
+    showToast('Please select reports using checkboxes for bulk actions', 'info');
+}
+
+function refreshData() {
+    console.log('Refreshing data');
+    showToast('Refreshing...', 'info');
+    setTimeout(() => location.reload(), 500);
+}
+
+function toggleSelectAll() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const reportCheckboxes = document.querySelectorAll('.report-checkbox');
+    
+    reportCheckboxes.forEach(checkbox => {
+        checkbox.checked = selectAllCheckbox.checked;
+    });
+    
+    showToast(`${selectAllCheckbox.checked ? 'Selected' : 'Deselected'} all reports`, 'info');
+}
+
+// Initialize when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Reports page loaded successfully');
+    showToast('Reports page loaded! 🎉', 'success', 2000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,549 @@
+{% extends 'base_enhanced.html' %}
+
+{% block title %}Report Details - {{ report.filename }}{% endblock %}
+
+{% block head_extra %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns@3.0.0/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+<!-- Performance and SEO meta tags -->
+<meta name="description" content="Comprehensive building defect detection report with real-time analysis">
+<link rel="preload" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js" as="script">
+<style>
+    /* Report-specific styles */
+    .report-hero {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: var(--border-radius);
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .report-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-image: 
+            radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+            radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        pointer-events: none;
+    }
+    
+    .metadata-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    
+    .metadata-item {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow-sm);
+        text-align: center;
+        transition: var(--transition);
+    }
+    
+    .metadata-item:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+    }
+    
+    .metadata-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-color);
+        margin-bottom: 0.25rem;
+    }
+    
+    .metadata-label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+    
+    .defect-card {
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow-sm);
+        margin-bottom: 1rem;
+        transition: var(--transition);
+    }
+    
+    .defect-card:hover {
+        box-shadow: var(--shadow-md);
+        transform: translateY(-1px);
+    }
+    
+    .severity-badge {
+        padding: 0.25rem 0.75rem;
+        border-radius: 1rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        color: white;
+    }
+    
+    .severity-badge.critical {
+        background: #ef4444;
+    }
+    
+    .severity-badge.high {
+        background: #f59e0b;
+    }
+    
+    .severity-badge.medium {
+        background: #06b6d4;
+    }
+    
+    .severity-badge.low {
+        background: #10b981;
+    }
+    
+    .confidence-bar {
+        width: 100%;
+        height: 8px;
+        background: #e5e7eb;
+        border-radius: 4px;
+        overflow: hidden;
+    }
+    
+    .confidence-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #ef4444 0%, #f59e0b 50%, #10b981 100%);
+        border-radius: 2px;
+        transition: width 1s ease-in-out;
+    }
+    
+    .summary-stats {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 2rem;
+        box-shadow: var(--shadow-md);
+        margin-bottom: 2rem;
+    }
+    
+    .progress-ring {
+        position: relative;
+    }
+    
+    .progress-ring-circle {
+        fill: none;
+        stroke: #e5e7eb;
+        stroke-width: 3;
+        stroke-dasharray: 125.6;
+        stroke-dashoffset: 125.6;
+        transition: stroke-dashoffset 1s ease-in-out;
+    }
+    
+    .progress-ring-circle.active {
+        stroke: var(--primary-color);
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+        .metadata-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .report-hero {
+            text-align: center;
+        }
+        
+        .metadata-item {
+            padding: 1rem;
+        }
+    }
+    
+    /* Print styles */
+    @media print {
+        .no-print {
+            display: none !important;
+        }
+        
+        .defect-card {
+            page-break-inside: avoid;
+            box-shadow: none;
+            border: 1px solid #ddd;
+        }
+        
+        .report-hero {
+            background: #f8f9fa !important;
+            color: #000 !important;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <!-- Report Hero Section -->
+    <div class="report-hero p-4 mb-4" data-aos="fade-down">
+        <div class="row align-items-center position-relative">
+            <div class="col-lg-8">
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb text-white-50 mb-0">
+                        <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-white">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{{ url_for('reports_history') }}" class="text-white">Reports</a></li>
+                        <li class="breadcrumb-item active text-white" aria-current="page">{{ report.filename }}</li>
+                    </ol>
+                </nav>
+                <h1 class="display-5 fw-bold mb-3">
+                    <i class="fas fa-file-alt me-3"></i>{{ report.filename }}
+                </h1>
+                <p class="lead mb-3 opacity-90">
+                    Uploaded on {{ report.upload_date|safe_strftime('%b %d, %Y at %I:%M %p') }}
+                </p>
+                <div class="d-flex flex-wrap gap-3 align-items-center">
+                    {% if report.analysis and report.analysis.risk_score %}
+                    <span class="badge bg-{% if report.analysis.risk_score > 70 %}danger{% elif report.analysis.risk_score > 40 %}warning{% else %}success{% endif %} px-3 py-2">
+                        <i class="fas fa-exclamation-triangle me-1"></i>
+                        Risk Score: {{ report.analysis.risk_score }}%
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                <div class="d-flex flex-column gap-2">
+                    <div class="btn-group" role="group">
+                        <button class="btn btn-light btn-sm" onclick="exportReport('pdf')" title="Export as PDF">
+                            <i class="fas fa-file-pdf me-1"></i> PDF
+                        </button>
+                        <button class="btn btn-light btn-sm" onclick="exportReport('json')" title="Export as JSON">
+                            <i class="fas fa-code me-1"></i> JSON
+                        </button>
+                        <button class="btn btn-light btn-sm" onclick="shareReport()" title="Share Report">
+                            <i class="fas fa-share-alt me-1"></i> Share
+                        </button>
+                        <button class="btn btn-light btn-sm" onclick="window.print()" title="Print Report">
+                            <i class="fas fa-print me-1"></i> Print
+                        </button>
+                        <div class="btn-group" role="group">
+                            <button class="btn btn-light btn-sm dropdown-toggle" data-bs-toggle="dropdown">
+                                <i class="fas fa-cog me-1"></i> Actions
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" onclick="scheduleFollowUp()">
+                                    <i class="fas fa-calendar me-2"></i>Schedule Follow-up
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" onclick="addNotes()">
+                                    <i class="fas fa-sticky-note me-2"></i>Add Notes
+                                </a></li>
+                                <li><a class="dropdown-item" href="#" onclick="flagForReview()">
+                                    <i class="fas fa-flag me-2"></i>Flag for Review
+                                </a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="archiveReport()">
+                                    <i class="fas fa-archive me-2"></i>Archive Report
+                                </a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('index') }}" class="btn btn-success btn-sm">
+                        <i class="fas fa-plus me-1"></i> New Analysis
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Metadata Overview -->
+    <div class="metadata-grid" data-aos="fade-up">
+        <div class="metadata-item">
+            <div class="metadata-value">{{ report.total_defects }}</div>
+            <div class="metadata-label">Total Defects</div>
+        </div>
+        <div class="metadata-item">
+            <div class="metadata-value">
+                {% if report.analysis and report.analysis.avg_confidence %}
+                {{ (report.analysis.avg_confidence * 100)|round(1) }}%
+                {% else %}
+                N/A
+                {% endif %}
+            </div>
+            <div class="metadata-label">Avg Confidence</div>
+        </div>
+        <div class="metadata-item">
+            <div class="metadata-value">{{ report.file_type|upper }}</div>
+            <div class="metadata-label">File Type</div>
+        </div>
+        <div class="metadata-item">
+            <div class="metadata-value">
+                {% if report.processing_time %}
+                {{ report.processing_time|round(0) }}ms
+                {% else %}
+                N/A
+                {% endif %}
+            </div>
+            <div class="metadata-label">Processing Time</div>
+        </div>
+    </div>
+
+    <!-- Priority Defects Section -->
+    {% if report.analysis and report.analysis.priority_defects %}
+    <div class="summary-stats mb-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="d-flex align-items-center mb-3">
+            <h2 class="h4 mb-0 me-3">
+                <i class="fas fa-exclamation-triangle text-danger me-2"></i>Priority Defects
+            </h2>
+            <span class="badge bg-danger">{{ report.analysis.priority_defects|length }} urgent</span>
+        </div>
+        
+        {% for defect in report.analysis.priority_defects %}
+        <div class="defect-card mb-3">
+            <div class="card-body">
+                <div class="row align-items-start">
+                    <div class="col-lg-8">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="mb-0">
+                                <i class="fas fa-{{ 'exclamation-triangle' if defect.category == 'structural' else 'bolt' if defect.category == 'electrical' else 'tint' if defect.category == 'moisture' else 'tools' }} me-2 text-primary"></i>
+                                {{ defect.category|title }} Issue
+                            </h5>
+                            <span class="severity-badge {{ defect.severity }}">{{ defect.severity }}</span>
+                        </div>
+                        
+                        <p class="text-muted">{{ defect.description }}</p>
+                        
+                        <div class="row text-sm">
+                            <div class="col-sm-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>
+                                    {{ defect.location|title }}
+                                </small>
+                            </div>
+                            <div class="col-sm-6">
+                                <small class="text-muted">
+                                    <i class="fas fa-percentage me-1"></i>
+                                    Confidence: {{ (defect.confidence * 100)|round(1) }}%
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <div class="confidence-bar mt-2">
+                            <div class="confidence-fill" style="width: {{ (defect.confidence * 100)|round(1) }}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-lg-4 text-lg-end">
+                        <div class="mb-2">
+                            <div class="progress-ring" style="width: 60px; height: 60px;">
+                                <svg width="60" height="60">
+                                    <circle class="progress-ring-circle"
+                                            cx="30" cy="30" r="20"
+                                            style="stroke-dashoffset: {{ 125.6 - (defect.confidence * 125.6) }};">
+                                    </circle>
+                                </svg>
+                                <div class="position-absolute top-50 start-50 translate-middle">
+                                    <small class="fw-bold">{{ (defect.confidence * 100)|round(0) }}%</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-1 justify-content-end">
+                            <button class="btn btn-outline-primary btn-sm" onclick="viewDefectDetails('{{ defect.id }}')" title="View Details">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn btn-outline-success btn-sm" onclick="markResolved('{{ defect.id }}')" title="Mark Resolved">
+                                <i class="fas fa-check"></i>
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm" onclick="addDefectNote('{{ defect.id }}')" title="Add Note">
+                                <i class="fas fa-sticky-note"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- All Defects Section -->
+    <div class="summary-stats mb-4" data-aos="fade-up" data-aos-delay="300">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="h4 mb-0">
+                <i class="fas fa-list me-2 text-primary"></i>All Detected Defects
+            </h2>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-secondary btn-sm" onclick="sortDefects('severity')" title="Sort by Severity">
+                    <i class="fas fa-sort-amount-down me-1"></i> Severity
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="sortDefects('confidence')" title="Sort by Confidence">
+                    <i class="fas fa-sort-numeric-down me-1"></i> Confidence
+                </button>
+                <button class="btn btn-outline-secondary btn-sm" onclick="filterDefects()" title="Filter Defects">
+                    <i class="fas fa-filter me-1"></i> Filter
+                </button>
+            </div>
+        </div>
+        
+        <div id="defectsContainer">
+            {% for defect in report.defects %}
+            <div class="defect-card mb-3 severity-{{ defect.severity }}" data-severity="{{ defect.severity }}" data-category="{{ defect.category }}" data-confidence="{{ defect.confidence }}">
+                <div class="card-body">
+                    <div class="row align-items-start">
+                        <div class="col-lg-8">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-{{ 'exclamation-triangle' if defect.category == 'structural' else 'bolt' if defect.category == 'electrical' else 'tint' if defect.category == 'moisture' else 'wrench' if defect.category == 'plumbing' else 'tools' }} me-2 text-primary"></i>
+                                <h5 class="mb-0 me-2">{{ defect.category|title }}</h5>
+                                <span class="severity-badge {{ defect.severity }}">{{ defect.severity }}</span>
+                            </div>
+                            
+                            <p class="mb-2">{{ defect.description }}</p>
+                            
+                            <div class="row text-sm">
+                                <div class="col-sm-6">
+                                    <small class="text-muted">
+                                        <i class="fas fa-map-marker-alt me-1"></i>
+                                        {{ defect.location|title }}
+                                    </small>
+                                </div>
+                                <div class="col-sm-6">
+                                    <small class="text-muted">
+                                        <i class="fas fa-search me-1"></i>
+                                        Matched: "{{ defect.keyword_matched }}"
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-4 text-lg-end">
+                            <div class="mb-2">
+                                <div class="progress-ring" style="width: 60px; height: 60px;">
+                                    <svg width="60" height="60">
+                                        <circle class="progress-ring-circle"
+                                                cx="30" cy="30" r="20"
+                                                style="stroke-dashoffset: {{ 125.6 - (defect.confidence * 125.6) }};">
+                                        </circle>
+                                    </svg>
+                                    <div class="position-absolute top-50 start-50 translate-middle">
+                                        <small class="fw-bold">{{ (defect.confidence * 100)|round(0) }}%</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column gap-1 justify-content-end">
+                                <button class="btn btn-outline-primary btn-sm" onclick="viewDefectDetails('{{ defect.id }}')" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-outline-success btn-sm" onclick="markResolved('{{ defect.id }}')" title="Mark Resolved">
+                                    <i class="fas fa-check"></i>
+                                </button>
+                                <button class="btn btn-outline-warning btn-sm" onclick="addDefectNote('{{ defect.id }}')" title="Add Note">
+                                    <i class="fas fa-sticky-note"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Category Distribution -->
+    {% if report.analysis and report.analysis.category_distribution %}
+    <div class="summary-stats mb-4" data-aos="fade-up" data-aos-delay="400">
+        <h2 class="h4 mb-3">
+            <i class="fas fa-chart-pie me-2 text-primary"></i>Category Distribution
+        </h2>
+        <div style="position: relative; height: 300px; margin-bottom: 1rem;">
+            <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="row g-2 text-center">
+            {% for category, count in report.analysis.category_distribution.items() %}
+            {% if count > 0 %}
+            <div class="col-6 mb-2">
+                <div class="p-2 bg-light rounded">
+                    <div class="fw-bold text-primary">{{ count }}</div>
+                    <small class="text-muted">{{ category|title }}</small>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Severity Distribution -->
+    {% if report.analysis and report.analysis.severity_distribution %}
+    <div class="summary-stats mb-4" data-aos="fade-up" data-aos-delay="400">
+        <h2 class="h4 mb-3">
+            <i class="fas fa-exclamation-circle me-2 text-warning"></i>Severity Levels
+        </h2>
+        <div style="position: relative; height: 200px; margin-bottom: 1rem;">
+            <canvas id="severityChart"></canvas>
+        </div>
+        <div class="row g-2 text-center">
+            {% for severity, count in report.analysis.severity_distribution.items() %}
+            {% if count > 0 %}
+            <div class="col-6 col-md-3">
+                <div class="p-2 bg-light rounded">
+                    <span class="severity-badge {{ severity }} me-2" style="font-size: 0.7rem;">{{ severity }}</span>
+                    <span class="fw-bold">{{ count }}</span>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Recommendations -->
+    {% if report.analysis and report.analysis.recommendations %}
+    <div class="summary-stats mb-4" data-aos="fade-up" data-aos-delay="500">
+        <h2 class="h4 mb-3">
+            <i class="fas fa-lightbulb me-2"></i>Recommendations
+        </h2>
+        <ul class="list-unstyled">
+            {% for recommendation in report.analysis.recommendations %}
+            <li class="mb-2">
+                <i class="fas fa-arrow-right me-2"></i>{{ recommendation }}
+            </li>
+            {% endfor %}
+        </ul>
+        <button class="btn btn-light btn-sm" onclick="generateActionPlan()">
+            <i class="fas fa-tasks me-1"></i> Generate Action Plan
+        </button>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Defect Details Modal -->
+<div class="modal fade" id="defectDetailsModal" tabindex="-1" aria-labelledby="defectDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="defectDetailsModalLabel">Defect Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="defectDetailsContent">
+                <!-- Content will be loaded dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="exportDefectDetails()">Export Details</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/report-detail.js') }}"></script>
+<script>
+// Initialize with server data
+document.addEventListener('DOMContentLoaded', function() {
+    // Set global variables for the external script
+    window.reportTitle = 'Building Defect Report - {{ report.filename }}';
+    window.reportDescription = 'Building defect analysis report with {{ report.total_defects }} defects detected';
+    
+    // Initialize the report manager with server data
+    const reportData = {{ report|tojson|safe }};
+    window.reportManager = new ReportDetailManager(reportData);
+});
+</script>
+{% endblock %}

@@ -40,15 +40,36 @@ class DevelopmentConfig(Config):
     BASE_URL = 'http://localhost:7777'
 
 class ProductionConfig(Config):
-    """Production configuration"""
+    """Production configuration for Railway deployment"""
     DEBUG = False
     TESTING = False
-    SECRET_KEY = os.environ.get('SECRET_KEY')
+    SECRET_KEY = os.environ.get('SECRET_KEY') or os.urandom(32).hex()
     SESSION_COOKIE_SECURE = True  # Requires HTTPS
-    BASE_URL = os.environ.get('BASE_URL') or 'https://yourdomain.com'
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = 'Lax'
+    BASE_URL = os.environ.get('BASE_URL') or 'https://yourdomain.railway.app'
     
-    # Production database (could be upgraded to PostgreSQL)
+    # Production database configuration
     DATABASE = os.environ.get('DATABASE_URL') or 'building_defects_prod.db'
+    
+    # Performance settings
+    SEND_FILE_MAX_AGE_DEFAULT = 86400  # 1 day cache for static files
+    
+    # Security settings
+    WTF_CSRF_ENABLED = True
+    WTF_CSRF_TIME_LIMIT = 3600  # 1 hour
+    
+    # Railway specific settings
+    PORT = int(os.environ.get('PORT', 7777))
+    HOST = '0.0.0.0'
+    
+    # File upload settings
+    MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size
+    UPLOAD_FOLDER = 'uploads'
+    
+    # Logging configuration
+    LOG_LEVEL = 'INFO'
+    LOG_FILE = 'logs/app.log'
 
 class TestingConfig(Config):
     """Testing configuration"""

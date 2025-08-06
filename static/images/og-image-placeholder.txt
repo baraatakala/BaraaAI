@@ -1,0 +1,11 @@
+This is a placeholder for the Open Graph image (og-image.jpg).
+
+For production, replace this with a 1200x630 pixel image that represents the Building Defect Detector application.
+
+Suggested content:
+- App logo
+- Screenshots of the interface
+- Text: "AI-Powered Building Defect Detection"
+- Professional building/construction imagery
+
+This image will be displayed when the website is shared on social media platforms.

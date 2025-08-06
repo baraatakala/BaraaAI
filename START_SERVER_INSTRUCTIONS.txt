@@ -1,0 +1,48 @@
+🚀 START SERVER INSTRUCTIONS
+===========================
+
+To start the Building Defect Detector server and test the date formatting fix:
+
+OPTION 1: Use the Batch File (Recommended)
+------------------------------------------
+1. Open File Explorer
+2. Navigate to: c:\Users\isc\VS_Code\defect_detector_web_2025\
+3. Double-click on "start.bat"
+4. Wait for the server to start
+5. Open browser to: http://localhost:7777
+
+OPTION 2: Use Command Prompt
+----------------------------
+1. Press Win+R, type "cmd", press Enter
+2. Type: cd "c:\Users\isc\VS_Code\defect_detector_web_2025"
+3. Type: python app.py
+4. Wait for "Running on http://0.0.0.0:7777"
+5. Open browser to: http://localhost:7777
+
+OPTION 3: Use PowerShell
+------------------------
+1. Press Win+X, select "Windows PowerShell"
+2. Type: Set-Location "c:\Users\isc\VS_Code\defect_detector_web_2025"
+3. Type: python app.py
+4. Wait for server startup message
+5. Open browser to: http://localhost:7777
+
+🎯 TESTING THE FIX
+==================
+Once the server is running:
+1. Open http://localhost:7777 in your browser
+2. Click the "Reports" button in the header/navigation
+3. The page should load WITHOUT the datetime error!
+4. You should see properly formatted dates like "Aug 04, 2025 at 04:14 PM"
+
+✅ The jinja2.exceptions.UndefinedError has been FIXED!
+
+📱 Expected Results:
+- Reports page loads successfully ✓
+- Dates display in readable format ✓
+- No more "str object has no attribute strftime" error ✓
+
+🛠️ If you get import errors, run:
+pip install -r requirements.txt
+
+🔧 The server runs on port 7777 (not 5000) for this application.

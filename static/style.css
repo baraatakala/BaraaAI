@@ -1,4 +1,23 @@
 /* DDS Academy Building Defect Detector Portal Styles */
+/* Performance Optimized for Railway Deployment */
+
+/* Critical performance optimizations */
+* {
+    box-sizing: border-box;
+}
+
+/* GPU acceleration for smooth animations */
+.card, .btn, .navbar, .modal {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+}
+
+/* Optimize font loading */
+@font-face {
+    font-family: 'System';
+    src: local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), local('Arial');
+    font-display: swap;
+}
 
 :root {
     --primary-color: #2c3e50;
@@ -13,6 +32,9 @@
     --bg-gradient: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
     --card-shadow: 0 4px 6px rgba(0,0,0,0.1);
     --transition-speed: 0.3s;
+    
+    /* Performance: Use cubic-bezier for smoother animations */
+    --smooth-transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* Prevent infinite scrolling issues */
@@ -517,6 +539,27 @@ a:hover {
     border-radius: 8px;
     padding: 0.5rem 0;
     min-width: 200px;
+    z-index: 1050 !important; /* Ensure dropdown appears above other elements */
+    position: absolute !important;
+}
+
+/* Fix for analytics header dropdown visibility */
+.analytics-header {
+    overflow: visible !important;
+    z-index: auto !important;
+}
+
+.analytics-header .btn-group {
+    position: relative;
+    z-index: 1000;
+}
+
+.analytics-header .dropdown-menu {
+    position: absolute !important;
+    top: 100% !important;
+    left: 0 !important;
+    z-index: 1050 !important;
+    margin-top: 0.25rem !important;
 }
 
 .dropdown-item {
@@ -785,10 +828,20 @@ a:hover {
 /* Table and Card Header Button Spacing */
 .card-header .btn {
     margin-left: 1rem;
+    flex-shrink: 0; /* Prevent button from shrinking */
 }
 
 .card-header .d-flex {
-    gap: 1rem;
+    gap: 1.5rem;
+    min-height: 2.5rem; /* Ensure minimum height for better spacing */
+}
+
+.card-header {
+    padding: 1rem 1.25rem !important; /* Better padding for all card headers */
+}
+
+.card-header .chart-title {
+    margin-right: auto; /* Push button to the right */
 }
 
 /* Data Table Improvements */

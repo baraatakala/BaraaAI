@@ -1,0 +1,8 @@
+# VS Code ignore patterns for Flask/Jinja2 templates
+*.html
+templates/**/*.html
+**/*.jinja2
+**/*.j2
+
+# Ignore specific parsing issues
+**/report_detail_enhanced.html

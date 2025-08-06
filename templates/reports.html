@@ -149,8 +149,8 @@
                                 <div class="d-flex align-items-center">
                                     <i class="fas fa-clock text-muted me-2"></i>
                                     <div>
-                                        <div class="fw-medium">{{ report.upload_date.split()[0] if report.upload_date else 'N/A' }}</div>
-                                        <small class="text-muted">{{ report.upload_date.split()[1] if report.upload_date and ' ' in report.upload_date else '' }}</small>
+                                        <div class="fw-medium">{{ report.upload_date|safe_strftime('%b %d, %Y') }}</div>
+                                        <small class="text-muted">{{ report.upload_date|safe_strftime('%I:%M %p') }}</small>
                                     </div>
                                 </div>
                             </td>
